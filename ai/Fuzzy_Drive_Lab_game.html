@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuzzy Drive Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1118;--panel:#111b25;--sub:#17232f;--line:#253746;--txt:#edf4f8;--muted:#95a7b7;--mint:#54e1b5;--amber:#ffbc69;--blue:#71b9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 16% 0%,#182b35 0%,#0b1118 45%);color:var(--txt);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1360px;margin:auto;padding:26px clamp(14px,3vw,38px) 50px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:23px}h1{font-size:clamp(28px,4vw,45px);letter-spacing:-.045em;line-height:1.05;margin:7px 0}h2{font-size:17px;letter-spacing:-.015em;margin:0}h3{font-size:13px;margin:0;color:var(--muted);font-weight:600}.eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:11px}.sub{color:var(--muted);margin:0}.status{font-size:12px;color:#bed2df;white-space:nowrap;border:1px solid var(--line);border-radius:50px;padding:9px 13px;background:#13202b}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--mint);margin-right:7px;box-shadow:0 0 10px #54e1b566}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-bottom:16px}.toolbar .group{display:flex;align-items:center;gap:8px}.toolbar label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}.toolbar .spacer{flex:1}.control{background:#1b2a36;border:1px solid #304556;border-radius:9px;color:var(--txt);font:inherit;padding:9px 13px;cursor:pointer}button:hover,select:hover{border-color:#6c8ca0}button:active{transform:translateY(1px)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button.primary{background:var(--mint);color:#08271e;border-color:transparent;font-weight:750;min-width:95px}button:disabled{opacity:.4;cursor:default}input[type=range]{accent-color:var(--mint);width:105px}output{font-variant-numeric:tabular-nums;min-width:66px;color:var(--txt);font-weight:700}.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:16px}.sim{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.simHead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:12px}.controller{display:flex;align-items:center;gap:10px}.icon{display:grid;place-items:center;width:37px;height:37px;background:#193d38;border-radius:10px;color:var(--mint);font-size:20px;font-weight:bold}.crisp .icon{color:var(--amber);background:#3b2f25}.simHead small{color:var(--muted);font-size:11px}.score{text-align:right;font-size:12px;color:var(--muted);line-height:1.2}.score strong{display:block;font-size:25px;color:var(--txt);font-variant-numeric:tabular-nums}.canvasWrap{position:relative;height:clamp(264px,33vw,390px);background:#111e22;overflow:hidden}canvas.road{display:block;width:100%;height:100%}.hud{position:absolute;top:12px;left:12px;padding:7px 10px;border:1px solid #607d7555;background:#0e1a20db;border-radius:8px;line-height:1.45;font-size:11px;font-variant-numeric:tabular-nums}.hud strong{font-size:16px;color:white}.onroad{position:absolute;right:12px;bottom:12px;border:1px solid #4d7265;background:#142922e8;border-radius:7px;padding:6px 9px;color:#a5f7d8;font-size:11px;font-weight:700;letter-spacing:.025em}.onroad.danger{background:#381d23;color:#ffb4b4;border-color:#9b4545}.progress{height:4px;background:#243a3f}.progress div{height:100%;width:0;background:var(--mint);transition:width .1s linear}.crisp .progress div{background:var(--amber)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:13px 9px;gap:7px}.metric{padding:1px 9px}.metric+.metric{border-left:1px solid var(--line)}.metric span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:650;letter-spacing:.045em}.metric b{font-variant-numeric:tabular-nums;font-size:19px;white-space:nowrap}
+.analysis{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.panelHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}.panelHead .sub{font-size:11px;text-align:right}.setLegend{display:flex;flex-wrap:wrap;gap:10px;font-size:10px;color:var(--muted);margin:6px 0 12px}.setLegend span{display:flex;align-items:center;gap:4px}.setLegend b{height:7px;width:16px;border-radius:3px}.chart{display:block;width:100%;height:108px;margin:5px 0}.chartTitle{display:flex;justify-content:space-between;align-items:center;margin:0 0 3px}.chartTitle b{font-variant-numeric:tabular-nums;color:var(--mint)}.members{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:1px 0 12px}.members div{font-size:10px;text-align:center;padding:5px 2px;border-radius:6px;background:#1c2c38;color:var(--muted)}.members strong{display:block;font-size:13px;color:var(--txt);font-variant-numeric:tabular-nums}.rulegrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;align-items:center;text-align:center}.rulegrid .head{font-size:11px;color:var(--muted);padding:5px 0}.rulegrid .cell{height:44px;display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid #293b49;border-radius:6px;background:#17232d;line-height:1.15;font-size:12px}.cell small{font-size:9px;color:#a7c4c7;font-variant-numeric:tabular-nums}.axisText{color:var(--muted);text-align:center;font-size:11px;margin:4px 0}.resultBox{background:#172932;border:1px solid #2f4a4c;border-radius:10px;padding:12px;margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center}.resultBox strong{font-size:23px;color:var(--mint);font-variant-numeric:tabular-nums}.resultBox p{font-size:11px;margin:0;color:var(--muted)}.experiment{margin-top:16px;display:grid;grid-template-columns:1.1fr 1fr;gap:16px}.compareRow{display:grid;grid-template-columns:110px 1fr 1fr;gap:10px;align-items:center;margin-top:13px;font-size:11px;color:var(--muted)}.barVal{font-weight:700;color:var(--txt);display:flex;align-items:center;gap:7px}.barTrack{flex:1;background:#263542;border-radius:3px;height:6px;overflow:hidden}.barTrack>div{height:100%;background:var(--mint);width:0}.barVal.amber .barTrack>div{background:var(--amber)}.readout{padding:9px 11px;background:#18232e;border-radius:8px;font-size:12px;color:#c2d4de;margin-top:13px}details{color:var(--muted);font-size:13px}summary{color:var(--txt);font-weight:700;cursor:pointer;font-size:14px}details p{margin:8px 0}kbd{color:#d4e8ef;border:1px solid #3d5260;background:#1b2a36;padding:1px 5px;border-radius:4px;font-family:inherit}.touch{display:flex;gap:7px;margin-top:8px}.touch button{flex:1;touch-action:none;user-select:none}.hide{display:none!important}.foot{color:var(--muted);font-size:12px;margin-top:15px}
+@media(max-width:790px){main{padding:18px 12px 30px}header{align-items:flex-start;flex-direction:column;gap:8px}.toolbar{gap:8px}.dashboard,.analysis,.experiment{grid-template-columns:1fr}.canvasWrap{height:320px}.toolbar .spacer{display:none}.metric b{font-size:18px}.panel{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Embedded teaching manual */
+.jump{display:inline-block;text-decoration:none;text-align:center;color:var(--txt)}
+.jump:hover{border-color:#6c8ca0;color:var(--mint)}
+.headerActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.manualJump{border-color:#4e9c86;color:var(--mint);font-weight:700}
+.manual{margin-top:24px;padding:clamp(16px,3vw,32px);scroll-margin-top:16px}
+.manualHero{display:flex;justify-content:space-between;gap:16px;align-items:start;flex-wrap:wrap}
+.manualHero h2{font-size:clamp(23px,3vw,33px);line-height:1.16;margin:6px 0;letter-spacing:-.035em}
+.manualActions{display:flex;gap:8px;flex-wrap:wrap}.manualGoals{background:#172932;border:1px solid #2e494c;border-radius:10px;padding:14px 18px;margin:18px 0}
+.manualGoals h3{font-size:15px;color:var(--txt)}.manualGoals ul{margin:8px 0 0;padding-left:21px;display:grid;grid-template-columns:1fr 1fr;gap:5px 22px}
+.manualNav{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 15px;border-bottom:1px solid var(--line)}
+.manualNav a{font-size:12px;text-decoration:none;color:var(--mint);background:#1b3036;border:1px solid #2e494c;border-radius:6px;padding:6px 10px}
+.manualNav a:hover{background:#28413e}.manualNav a:focus-visible,.jump:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.lesson{padding:25px 0 21px;border-bottom:1px solid var(--line);scroll-margin-top:10px}
+.lesson h3{font-size:21px;line-height:1.3;color:var(--txt);margin:0 0 13px;letter-spacing:-.02em}
+.lesson h4{font-size:15px;margin:0 0 8px}.lesson p{margin:10px 0;max-width:100ch;color:#d8e4eb;line-height:1.65}.lesson li{margin:5px 0}.lesson ol,.lesson ul{padding-left:24px;margin:10px 0}
+.flow{display:flex;align-items:center;gap:7px;margin:18px 0}.flow div{flex:1;text-align:center;background:#1b3036;border:1px solid #35544e;border-radius:9px;padding:10px 5px}.flow b,.flow small{display:block}.flow small{color:#a6c6c5;font-size:11px}.flow span{color:var(--mint);font-size:18px}
+.lessonCols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lessonCard,.worked,.calculator{border:1px solid var(--line);background:#17232e;border-radius:10px;padding:15px;min-width:0}.worked p:last-child{margin-bottom:0}
+.roadExample{position:relative;background:#35454b;border-left:3px solid #9daaa5;border-right:3px solid #9daaa5;width:100%;max-width:270px;height:125px;margin:13px auto;border-radius:4px;overflow:hidden}
+.roadCenter{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #d7d9c3;opacity:.7}
+.demoCar{position:absolute;width:24px;height:47px;background:var(--mint);border:2px solid #185c53;border-radius:6px;top:48px;left:27%;transform:translateX(-50%);z-index:1}.demoCar:before{content:"";position:absolute;top:8px;left:3px;right:3px;height:10px;border-radius:3px;background:#244354}.demoCar:after{content:"";position:absolute;bottom:7px;left:3px;right:3px;height:8px;border-radius:2px;background:#244354}
+.headingCar{left:50%;transform:translateX(-50%) rotate(-30deg);transform-origin:50% 50%}.headingRay{position:absolute;height:47px;top:26px;left:50%;transform:rotate(-30deg);transform-origin:bottom;border-left:2px solid var(--mint)}
+.errorArrow{position:absolute;left:31%;width:19%;text-align:center;color:#ffbc69;top:68px;font-weight:700;font-size:11px;border-bottom:1px dashed #ffbc69}
+.roadTarget{position:absolute;top:7px;left:52%;font-size:10px;color:#f1f4da}.headingLabel{position:absolute;top:34px;left:23%;font-size:11px;color:var(--amber)}
+.eq{margin:12px 0;padding:12px 15px;line-height:1.8;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:clamp(12px,1.7vw,15px);background:#0d1720;border:1px solid #293d4e;border-radius:8px;color:#dbeaf6;overflow-wrap:anywhere}.bigEq{text-align:center;font-size:clamp(16px,2vw,23px);color:var(--mint)}
+.lesson .callout{max-width:none;background:#19312e;border-left:3px solid var(--mint);border-radius:0 7px 7px 0;padding:11px 14px;color:#d3e9df}
+.manualTable{overflow-x:auto;margin:12px 0}.manualTable table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px;text-align:left}.manualTable th,.manualTable td{border-bottom:1px solid #2b3e4b;padding:10px 9px;vertical-align:top}.manualTable th{background:#1b2c38;color:#cbe3e9;font-weight:700;white-space:nowrap}.manualTable td{color:#e1eaf0}.manualTable tbody tr:nth-child(even){background:#17242e}.manualTable caption{caption-side:top;text-align:left;color:var(--muted);font-size:12px;padding:7px 0}.manualTable .totalRow,.manualTable .totalRow td{background:#203b36;font-weight:700;color:#b7f5dd}.manualTable .ruleHighlight{background:#244b40;color:#b3f4d9;font-weight:750}
+.answerBox{border:1px solid #3d7465;background:#193b33;border-radius:9px;padding:13px 16px;color:var(--mint);font-size:18px}.answerBox p{font-size:13px;margin:0}
+.calcInputs{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;align-items:center}.calcInputs label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:650}.calcInputs output{font-size:12px;color:var(--mint);min-width:0}.calcInputs input[type=range]{width:100%}.calcInputs button{grid-column:1 / -1;justify-self:start}
+.calcOutputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.calcOutputs div{background:#193a31;border:1px solid #356b5d;border-radius:9px;padding:12px 14px}.calcOutputs div+div{background:#372c23;border-color:#69533b}.calcOutputs small{display:block;font-size:10px;color:#b2cbc0;font-weight:650;letter-spacing:.06em}.calcOutputs strong{display:block;color:var(--mint);font-size:clamp(20px,3vw,28px);font-variant-numeric:tabular-nums}.calcOutputs div+div strong{color:var(--amber)}.calcOutputs p{margin:1px 0;font-size:12px}
+.lesson pre{background:#0c151d;border:1px solid var(--line);padding:15px;border-radius:8px;overflow:auto;color:#c6d9e6;line-height:1.6}
+.quizList details{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;background:#17232e}.quizList summary{font-size:14px}.quizList p{margin:10px 0 0}
+.labList li{margin:12px 0}.bottomActions{margin-top:18px}
+@media(max-width:790px){.lessonCols,.manualGoals ul{grid-template-columns:1fr}.manualHero{gap:10px}.flow{flex-direction:column;align-items:stretch}.flow span{transform:rotate(90deg);text-align:center;line-height:1}.manualTable td,.manualTable th{padding:9px 7px}.calcInputs{grid-template-columns:1fr}.calcOutputs div{padding:10px}.manualNav{gap:5px}}
+@media print {
+ :root{color-scheme:light}
+ body,main{background:white!important;color:black!important;padding:0!important;max-width:none}
+ main>*:not(#teachingManual){display:none!important}
+ .manual,.lessonCard,.worked,.calculator,.manualGoals,.eq,.answerBox,.quizList details,.flow div,.calcOutputs div{background:white!important;color:black!important;border-color:#999!important;box-shadow:none!important}
+ .manual{padding:0;margin:0;border:none}.manualHero .eyebrow,.manualHero .sub,.manual .lesson p,.manual h2,.manual h3,.manual h4,.manual b,.manual strong,.manual small,.manual summary,.manual .callout,.manual output,.manual .manualTable td,.manual .manualTable th,.manual .manualTable caption{color:black!important}
+ .manualNav,.manualActions,.calcInputs input,.calcInputs button{display:none!important}.lesson{break-inside:auto;padding:14px 0}.lesson h3{break-after:avoid}.manualTable{overflow:visible}.manualTable th,.manualTable td{background:white!important;border-color:#999!important;padding:6px}.manualTable tr,.answerBox,.worked,.lessonCard,.flow{break-inside:avoid}.manualTable thead{display:table-header-group}.manual .callout{background:white!important;border-color:#555!important}.quizList details{break-inside:avoid}.roadExample{print-color-adjust:exact}.lesson pre{background:white;color:black;border-color:#777;white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<main id="gameTop">
+<header><div><div class="eyebrow">Interactive control systems lab</div><h1>Fuzzy Drive Lab</h1><p class="sub">Race two controllers on the same winding track. Can softer decisions make a smoother driver?</p></div><div class="headerActions"><a class="control jump manualJump" href="#teachingManual" id="openManual">Teaching manual ↓</a><div class="status" id="status"><span class="dot"></span> Ready to drive</div></div></header>
+<div class="toolbar">
+<div class="group"><button id="play" class="control primary">▶ Start</button><button id="reset" class="control" title="Restart simulation">↺ Reset</button><button id="step" class="control" title="Advance by 0.1 second while paused">Step 0.1s</button><button id="finish" class="control" title="Simulate the rest of the race immediately">Finish race</button></div>
+<div class="group"><label for="course">Track</label><select id="course" class="control"><option value="0" selected>Rolling hills</option><option value="1">Technical bends</option><option value="2">Tight bends</option></select></div>
+<div class="group"><label for="speed">Speed</label><input id="speed" type="range" min="6" max="25" value="15" step="1"><output id="speedVal">54 km/h</output></div>
+<div class="spacer"></div>
+<div class="group"><label for="mode">Left car</label><select id="mode" class="control"><option value="fuzzy">Fuzzy logic</option><option value="manual">Manual driving</option></select></div>
+</div>
+<div class="dashboard">
+<section class="sim fuzzy" aria-label="Fuzzy logic vehicle">
+<div class="simHead"><div class="controller"><div class="icon">≈</div><div><h2 id="leftTitle">Fuzzy controller</h2><small id="leftSub">Overlapping sets · blended rules</small></div></div><div class="score">SCORE<strong id="fScore">0</strong></div></div>
+<div class="canvasWrap"><canvas class="road" id="fRoad" aria-label="Fuzzy car on winding road"></canvas><div class="hud"><strong id="fDist">0 m</strong><br>of 800 m</div><span class="onroad" id="fSafe">ON TRACK</span></div>
+<div class="progress"><div id="fProgress"></div></div>
+<div class="metrics"><div class="metric"><span>Mean error</span><b id="fErr">0.00 m</b></div><div class="metric"><span>Off-road</span><b id="fOff">0.0 s</b></div><div class="metric"><span>Steering activity</span><b id="fJerk">0.00</b></div></div>
+<div id="touch" class="hide" style="padding:0 12px 13px"><div class="touch"><button class="control" id="leftBtn">← Steer left</button><button class="control" id="rightBtn">Steer right →</button></div><p class="sub" style="font-size:11px;margin-top:5px">Hold A / D or arrow keys to steer. Release to drive straight.</p></div>
+</section>
+<section class="sim crisp" aria-label="Conventional crisp logic vehicle">
+<div class="simHead"><div class="controller"><div class="icon">±</div><div><h2>Crisp controller</h2><small>Hard thresholds · one rule</small></div></div><div class="score">SCORE<strong id="cScore">0</strong></div></div>
+<div class="canvasWrap"><canvas class="road" id="cRoad" aria-label="Crisp car on winding road"></canvas><div class="hud"><strong id="cDist">0 m</strong><br>of 800 m</div><span class="onroad" id="cSafe">ON TRACK</span></div>
+<div class="progress"><div id="cProgress"></div></div>
+<div class="metrics"><div class="metric"><span>Mean error</span><b id="cErr">0.00 m</b></div><div class="metric"><span>Off-road</span><b id="cOff">0.0 s</b></div><div class="metric"><span>Steering activity</span><b id="cJerk">0.00</b></div></div>
+</section>
+</div>
+
+<div class="analysis">
+<section class="panel"><div class="panelHead"><h2>1. Fuzzification</h2><span class="sub" id="liveSource">Left vehicle · live inputs</span></div>
+<div class="setLegend" id="legend"></div>
+<div class="chartTitle"><h3>Lateral error (target − vehicle)</h3><b id="lat">0.00 m</b></div>
+<canvas class="chart" id="eChart" aria-label="Lateral error membership functions"></canvas><div class="members" id="eMembers"></div>
+<div class="chartTitle"><h3>Heading error (road − vehicle)</h3><b id="heading">0.0°</b></div>
+<canvas class="chart" id="hChart" aria-label="Heading error membership functions"></canvas><div class="members" id="hMembers"></div>
+<p class="sub" style="font-size:11px">NL = Negative Large · NS = Negative Small · Z = Zero · PS = Positive Small · PL = Positive Large. Membership degrees range from 0 to 1. Overlapping sets can be active together.</p>
+</section>
+<section class="panel"><div class="panelHead"><h2>2. Inference &amp; defuzzification</h2><span class="sub">25 Sugeno rules · output °/s</span></div>
+<div class="axisText">Heading error →</div>
+<div class="rulegrid" id="rules"></div>
+<div class="axisText">Rows: lateral error • Columns: heading error</div>
+<div class="resultBox"><div><h3>Fuzzy steering command</h3><p id="fRuleInfo">Weighted average of activated rules</p></div><strong id="fSteer">0.0°/s</strong><div><h3>Crisp steering command (right car)</h3><p id="cRuleInfo">Only the nearest linguistic categories fire</p></div><strong style="color:var(--amber)" id="cSteer">0.0°/s</strong></div>
+<p class="sub" style="font-size:11px;margin-top:10px">Brighter cells have higher firing strength: <b>w = μ<sub>lateral</sub> × μ<sub>heading</sub></b>. Their output rates are blended by <b>Σ(w × output) / Σw</b>.</p>
+</section>
+</div>
+<div class="experiment">
+<section class="panel"><div class="panelHead"><h2>Race analytics</h2><span class="sub">Lower is better for all three</span></div>
+<div class="compareRow"><span></span><b style="color:var(--mint)" id="compareLeft">Fuzzy</b><b style="color:var(--amber)">Crisp</b></div>
+<div id="comparisons"></div>
+<div class="readout" id="verdict">Start the race to compare the two methods.</div>
+</section>
+<section class="panel"><details open><summary>How this experiment works</summary>
+<p><b>Goal:</b> stay near the dashed road center while reaching the finish. Both cars have the same simple kinematic model, starting position, track, speed and steering limit.</p>
+<p><b>Fuzzy:</b> each input belongs to five overlapping triangular or shoulder sets (NL, NS, Z, PS, PL). The controller computes the weighted mean of 25 singleton yaw-rate rules.</p>
+<p><b>Crisp:</b> uses the very same output table and input scales, but selects only the nearest category for each input; its output jumps at category boundaries.</p>
+<p><b>Try:</b> pause and use Step to inspect how the rules fire. Use Finish race to simulate the remaining distance instantly. Then change the track or speed. Switch the left car to Manual to challenge the benchmark with <kbd>A</kbd> <kbd>D</kbd>.</p>
+<p><a href="#teachingManual" class="jump" style="color:var(--mint);font-weight:700">Read the full teaching manual with examples, experiments, and quiz questions ↓</a></p><p>Scores reward forward travel near the center. Steering activity is the mean absolute change in commanded yaw rate per second (degrees/s²), not a physical acceleration measurement. Neither controller has learned from data. This is an illustrative simulation, not a validated vehicle controller.</p></details></section>
+</div>
+<div class="foot">Model: ẋ = v sin θ, ż = v cos θ, θ̇ = u. Positive lateral/heading error suggests a right-turn correction; the two influences can oppose one another. Road half-width = 5 m; off-road is measured at vehicle center. Fixed simulation step: 1/60 s.</div>
+<section id="teachingManual" class="manual panel" aria-labelledby="manualTitle">
+  <div class="manualHero">
+    <div><div class="eyebrow">Student learning guide</div><h2 id="manualTitle">A teaching manual for fuzzy driving</h2>
+    <p class="sub">From sensor readings to a smooth steering command, one decision at a time.</p></div>
+    <div class="manualActions"><a class="control jump" href="#gameTop">↑ Back to game</a><button class="control" type="button" id="printManual">Print / save as PDF</button></div>
+  </div>
+  <div class="manualGoals">
+    <h3>Learning objectives</h3>
+    <ul><li>Explain the two errors and the five fuzzy labels.</li><li>Calculate membership degrees, rule firing strengths and a steering command.</li><li>Explain why 25 rules are needed and why only a few fire at once.</li><li>Compare fuzzy and crisp control using experimental evidence.</li></ul>
+  </div>
+  <nav class="manualNav" aria-label="Teaching manual contents">
+    <a href="#mStart">Start here</a><a href="#mErrors">Inputs</a><a href="#mMembership">Membership</a><a href="#mRules">25 rules</a><a href="#mAverage">Weighted average</a><a href="#mCalculator">Try the calculator</a><a href="#mFeedback">Feedback</a><a href="#mExperiments">Experiments</a><a href="#mReview">Review questions</a>
+  </nav>
+
+  <article class="lesson" id="mStart">
+    <h3>1. Start with a question: how should a robot steer?</h3>
+    <p>A vehicle must follow the dashed center line of an 800-meter road. The green car uses fuzzy logic; the orange car uses crisp (hard-threshold) logic. Both start from the same state and use the same vehicle model, road, speed, steering limits and rule outputs. The key difference is <strong>how they choose and combine rules</strong>.</p>
+    <ol><li>Choose <strong>Rolling hills</strong>, 54 km/h, and <strong>Fuzzy logic</strong> for the left car.</li><li>Press <strong>Step 0.1s</strong> several times to see the errors and activated rules change. Press <strong>Start</strong> to drive continuously and <strong>Pause</strong> to freeze the state.</li><li>Use <strong>Finish race</strong> to finish the remaining simulation immediately. Read the scores and analytics.</li></ol>
+    <div class="flow" aria-label="Fuzzy controller workflow">
+      <div><b>Measure</b><small>2 numerical errors</small></div><span>→</span><div><b>Fuzzify</b><small>5 sets per error</small></div><span>→</span><div><b>Infer</b><small>25 candidate rules</small></div><span>→</span><div><b>Defuzzify</b><small>Weighted average</small></div><span>→</span><div><b>Act</b><small>Update vehicle</small></div>
+    </div>
+    <p class="callout">The entire process repeats 60 times per simulated second. It is a closed-loop controller, not a route memorization algorithm.</p>
+  </article>
+
+  <article class="lesson" id="mErrors">
+    <h3>2. Measure two errors</h3>
+    <div class="lessonCols">
+      <div class="lessonCard">
+        <h4>Lateral error — Where is the car?</h4>
+        <div class="roadExample"><div class="roadCenter"></div><div class="demoCar"></div><div class="errorArrow">← e →</div><span class="roadTarget">Target center</span></div>
+        <div class="eq">e = x<sub>road</sub>(z) − x<sub>vehicle</sub> &nbsp; [m]</div>
+        <p>At the vehicle's forward position z, compare its horizontal coordinate x with the road center. In this game e is the horizontal offset, not the shortest perpendicular distance to a curved road.</p>
+        <ul><li><b>e &gt; 0:</b> target is to the right of the car.</li><li><b>e &lt; 0:</b> target is to the left of the car.</li><li><b>e = 0:</b> car is on the center line.</li></ul>
+      </div>
+      <div class="lessonCard">
+        <h4>Heading error — Where is the car pointing?</h4>
+        <div class="roadExample"><div class="roadCenter"></div><div class="demoCar headingCar"></div><div class="headingRay"></div><div class="headingLabel">h = +30°</div><span class="roadTarget">Desired direction ↑</span></div>
+        <div class="eq">h = θ<sub>road</sub> − θ<sub>vehicle</sub> &nbsp; [rad]</div>
+        <p>The desired heading follows the tangent to the road at z. Angles are measured from the forward z-axis, positive clockwise (right). The difference is wrapped to the range −π to π.</p>
+        <ul><li><b>h &gt; 0:</b> turn right to align.</li><li><b>h &lt; 0:</b> turn left to align.</li><li><b>h = 0:</b> car points along the road.</li></ul>
+      </div>
+    </div>
+    <p><b>Why both?</b> A car may be on the center line but pointing off the road. Or it may point along the road while driving off-center. Steering must account for both position and orientation, which can sometimes request opposite corrections.</p>
+  </article>
+
+  <article class="lesson" id="mMembership">
+    <h3>3. Fuzzification: numbers become degrees of membership</h3>
+    <p>Each input uses the same five linguistic labels. Instead of forcing an error into just one category, assign it a degree of membership in each category. A degree of 0 means no membership; 1 means full membership. A degree is <strong>not a probability</strong>.</p>
+    <div class="manualTable"><table><thead><tr><th>Label</th><th>Meaning</th><th>Lateral peak (m)</th><th>Heading peak (rad)</th></tr></thead><tbody>
+      <tr><td style="color:#6ca7ff">NL</td><td>Negative Large</td><td>−4.8</td><td>−0.60</td></tr>
+      <tr><td style="color:#8ea9eb">NS</td><td>Negative Small</td><td>−2.4</td><td>−0.30</td></tr>
+      <tr><td style="color:#a4c2c8">Z</td><td>Zero</td><td>0</td><td>0</td></tr>
+      <tr><td style="color:#f3c379">PS</td><td>Positive Small</td><td>+2.4</td><td>+0.30</td></tr>
+      <tr><td style="color:#f99870">PL</td><td>Positive Large</td><td>+4.8</td><td>+0.60</td></tr>
+    </tbody></table></div>
+    <p>The five curves in each live chart are membership functions. The horizontal axis is the input; the vertical axis is membership degree μ from 0 to 1. The dashed vertical marker is the current input, and the colored dots show where it intersects active membership curves. The chart displays heading error in degrees for readability, but the calculation uses radians.</p>
+    <div class="eq">q<sub>e</sub> = clip(e / 2.4, −2, 2) &nbsp; · &nbsp; q<sub>h</sub> = clip(h / 0.30, −2, 2)</div>
+    <div class="eq">μ<sub>i</sub>(q) = max(0, 1 − |q − k<sub>i</sub>|), &nbsp; k<sub>i</sub> ∈ {−2, −1, 0, 1, 2}</div>
+    <p>Normalize the input by its scale and clip it to [−2, 2]. The triangles have linear slopes; the outer sets are shoulders, so inputs past the outer peaks remain fully NL or PL. In this particular design, the five degrees add to 1, and at most two adjacent sets have nonzero membership.</p>
+    <div class="worked">
+      <b>Worked example (used again in the next section)</b>
+      <p>Let e = 3.12 m and h = 0.12 rad (≈ 6.88°). Then q<sub>e</sub> = 3.12 / 2.4 = 1.30 and q<sub>h</sub> = 0.12 / 0.30 = 0.40.</p>
+      <p><b>Lateral:</b> μ<sub>PS</sub> = 1 − |1.30 − 1| = 0.70; μ<sub>PL</sub> = 1 − |1.30 − 2| = 0.30.</p>
+      <p><b>Heading:</b> μ<sub>Z</sub> = 1 − |0.40 − 0| = 0.60; μ<sub>PS</sub> = 1 − |0.40 − 1| = 0.40.</p>
+      <p>All other memberships are zero. One numerical input can belong to two labels at once; this overlap allows neighboring rules to share influence.</p>
+    </div>
+  </article>
+
+  <article class="lesson" id="mRules">
+    <h3>4. Inference: why are there exactly 25 rules?</h3>
+    <p>A rule must describe <strong>both</strong> inputs. There are 5 possible labels for lateral error and 5 possible labels for heading error. To cover every combination, choose one from each: <b>5 × 5 = 25 rules</b>. With three inputs and five sets per input, a full rule grid would have 5³ = 125 rules. Other fuzzy systems may use fewer, deliberately selected rules.</p>
+    <p>Each cell of the game’s five-by-five grid is one IF–THEN rule: <b>IF</b> lateral error is set i <b>AND</b> heading error is set j, <b>THEN</b> command the steering rate r<sub>ij</sub>.</p>
+    <div class="manualTable"><table><caption>Rule outputs r<sub>ij</sub> in rad/s (the live grid rounds the outputs to whole degrees/s)</caption><thead><tr><th>Lateral ↓ / Heading →</th><th>NL</th><th>NS</th><th>Z</th><th>PS</th><th>PL</th></tr></thead><tbody id="manualRuleRows"></tbody></table></div>
+    <p>The values are manually designed, not learned: each label corresponds to its index k ∈ {−2, −1, 0, 1, 2}. The rule output is</p>
+    <div class="eq">r<sub>ij</sub> = clip(0.31 k<sub>i</sub> + 0.44 k<sub>j</sub>, −1, 1) rad/s</div>
+    <p>For example, IF lateral is PS and heading is Z, command +0.31 rad/s. Positive output turns right, negative turns left; zero keeps the current heading. Equal and opposing influences may partly cancel. The cap of ±1 rad/s limits the turning rate.</p>
+    <p>To evaluate a rule, combine the two membership degrees using the game's fuzzy AND operator (product):</p>
+    <div class="eq">w<sub>ij</sub> = μ<sub>i</sub>(e) × μ<sub>j</sub>(h)</div>
+    <p>In the live grid, the large number in a cell is its suggested steering rate, and the small number is its firing strength (0–1). Brighter cells have larger weights. With at most two active sets per error, a maximum of 2 × 2 = 4 rules fire at one time; the rest contribute zero. There are 25 <em>possible</em> rules, not 25 active rules in every decision.</p>
+  </article>
+
+  <article class="lesson" id="mAverage">
+    <h3>5. Defuzzification: combine rule outputs into one steering rate</h3>
+    <p>The car cannot execute four different steering rates simultaneously. The Sugeno method calculates a weighted average of the rule outputs. The membership products are the weights; we do <strong>not</strong> average the membership degrees themselves.</p>
+    <div class="eq bigEq">u = Σ(w<sub>ij</sub> · r<sub>ij</sub>) / Σw<sub>ij</sub></div>
+    <p>Using e = 3.12 m and h = 0.12 rad, the four nonzero rules are:</p>
+    <div class="manualTable"><table><thead><tr><th>Lateral / heading</th><th>Strength w</th><th>Output r (rad/s)</th><th>w · r</th></tr></thead><tbody>
+      <tr><td>PS / Z</td><td>0.70 × 0.60 = 0.42</td><td>0.31</td><td>0.1302</td></tr>
+      <tr><td>PS / PS</td><td>0.70 × 0.40 = 0.28</td><td>0.75</td><td>0.2100</td></tr>
+      <tr><td>PL / Z</td><td>0.30 × 0.60 = 0.18</td><td>0.62</td><td>0.1116</td></tr>
+      <tr><td>PL / PS</td><td>0.30 × 0.40 = 0.12</td><td>1.00</td><td>0.1200</td></tr>
+      <tr class="totalRow"><td>Total</td><td>1.00</td><td>—</td><td>0.5718</td></tr>
+    </tbody></table></div>
+    <div class="answerBox"><div><b>Steering command = 0.5718 rad/s</b><p>0.5718 × 180/π ≈ 32.76°/s to the right.</p></div></div>
+    <p>By contrast, crisp logic rounds each normalized input to its nearest category. For this exact example it selects PS / Z and commands only 0.31 rad/s (17.76°/s).</p>
+    <p><b>Why is fuzzy smoother?</b> When a small input change crosses a crisp category boundary, the selected rule can jump. The fuzzy membership functions change continuously, so their weighted average changes continuously too. This reduces abrupt command changes, though it does not guarantee smaller tracking error or perfect control on every road.</p>
+  </article>
+
+  <article class="lesson" id="mCalculator">
+    <h3>6. Interactive rule calculator</h3>
+    <p>Try any combination of the two errors without driving. The calculator uses exactly the same membership functions, rule table and inference code as the game, but it does not change either car. Both outputs below use <b>identical inputs</b>.</p>
+    <div class="calculator">
+      <div class="calcInputs">
+        <label for="calcE">Lateral error e <output id="calcEVal">3.12 m</output></label>
+        <input type="range" id="calcE" min="-6" max="6" step=".01" value="3.12">
+        <label for="calcH">Heading error h <output id="calcHVal">0.12 rad</output></label>
+        <input type="range" id="calcH" min="-.75" max=".75" step=".01" value=".12">
+        <button class="control" type="button" id="calcReset">Restore worked example</button>
+      </div>
+      <div class="calcOutputs">
+        <div><small>FUZZY OUTPUT</small><strong id="calcFuzzy">32.76°/s</strong><p id="calcFuzzyRad">0.5718 rad/s</p></div>
+        <div><small>CRISP OUTPUT</small><strong id="calcCrisp">17.76°/s</strong><p id="calcCrispRad">0.3100 rad/s</p></div>
+      </div>
+      <div class="manualTable"><table><caption>Membership degrees</caption><thead><tr><th>Input</th><th>NL</th><th>NS</th><th>Z</th><th>PS</th><th>PL</th></tr></thead><tbody id="calcMembership"></tbody></table></div>
+      <div class="manualTable"><table><caption>Nonzero rule firing strengths and contributions</caption><thead><tr><th>Rule</th><th>w</th><th>r (rad/s)</th><th>w · r</th></tr></thead><tbody id="calcActive"></tbody></table></div>
+      <div class="eq" id="calcEquation" aria-live="polite">u = 0.5718 / 1.0000 = 0.5718 rad/s</div>
+      <p class="callout">Try h = 0 and move e from 3.59 m to 3.61 m. Which command jumps at the 3.60 m boundary? Why?</p>
+    </div>
+    <p>The two live cars in the main race use their <em>own</em> error readings after they start moving, so their displayed steering commands need not correspond to identical inputs. Use this calculator when you want to isolate just the decision method.</p>
+  </article>
+
+  <article class="lesson" id="mFeedback">
+    <h3>7. Act, observe, repeat</h3>
+    <p>The steering rate u tells the simulation how quickly the car's heading should change. The simplified model updates its heading and position at each time step Δt = 1/60 s:</p>
+    <div class="eq">θ<sub>new</sub> ≈ θ + uΔt<br>x<sub>new</sub> = x + v sin(θ<sub>new</sub>)Δt<br>z<sub>new</sub> = z + v cos(θ<sub>new</sub>)Δt</div>
+    <p>The model also limits heading and stops forward progress at the finish. For example, at 0.5718 rad/s, the heading changes by about 0.00953 rad (0.55°) in one ordinary time step, before heading limits. The car moves, the new errors are measured, and we return to fuzzification. On a curved road, the desired heading is continually changing, so the errors need not become exactly zero.</p>
+    <details><summary>Read the controller as pseudocode</summary><pre>repeat every 1/60 second:
+    e = roadCenter(z) - carX
+    h = wrappedAngle(roadHeading(z) - carHeading)
+    A = membership(e / 2.4)
+    B = membership(h / 0.30)
+
+    numerator = 0
+    denominator = 0
+    for each i in [NL, NS, Z, PS, PL]:
+        for each j in [NL, NS, Z, PS, PL]:
+            weight = A[i] * B[j]
+            numerator += weight * rule[i][j]
+            denominator += weight
+
+    steeringRate = numerator / denominator
+    updateCar(steeringRate)</pre></details>
+  </article>
+
+  <article class="lesson" id="mExperiments">
+    <h3>8. Student lab: compare the controllers</h3>
+    <p>Record measurements rather than relying on which car appears better. Reset before each new trial; keep the selected speed fixed throughout a race so comparisons are repeatable.</p>
+    <div class="manualTable"><table><thead><tr><th>Measure</th><th>What it represents</th><th>Preferred</th></tr></thead><tbody>
+      <tr><td>Mean error (m)</td><td>Time-average of absolute lateral error |e|</td><td>Lower</td></tr><tr><td>Off-road (s)</td><td>Time with vehicle center more than 5 m from the road center</td><td>Lower</td></tr><tr><td>Steering activity (°/s²)</td><td>Total absolute variation of commanded yaw rate divided by elapsed time; a measure of command smoothness, not physical jerk</td><td>Lower</td></tr><tr><td>Score</td><td>Points for forward progress near the center line</td><td>Higher</td></tr>
+    </tbody></table></div>
+    <ol class="labList">
+      <li><b>Baseline experiment.</b> Run Rolling hills, 54 km/h. Press Finish race, record all four measures for both cars, and explain the difference in steering activity. As a reference, the default run should give mean errors near 0.50 m (fuzzy) and 0.91 m (crisp), with activity near 2.9 and 34.1°/s², respectively.</li>
+      <li><b>Change one variable.</b> Keep Rolling hills but compare 36, 54 and 90 km/h, resetting for each. How does speed affect mean error and off-road time? Does smoothness always predict tracking accuracy?</li>
+      <li><b>Stress test.</b> Choose Tight bends and 90 km/h; reset and finish the race. Can the crisp controller ever track more accurately? Explain why a smooth control function is not necessarily an optimal one.</li>
+      <li><b>Rule inspection.</b> Start again and pause after a few seconds. Record the two live errors, the active memberships, and the active rule outputs. Use the rule calculator to reproduce the fuzzy steering command approximately (allow for rounded displayed values).</li>
+      <li><b>Optional manual challenge.</b> Select Manual driving for the left car. Use A/D or left/right arrows to steer. The fuzzy readout on the left is now only a preview of what the fuzzy controller would command.</li>
+    </ol>
+    <div class="manualTable"><table><caption>Lab data recording template (copy into a worksheet)</caption><thead><tr><th>Track / speed</th><th>Controller</th><th>Mean error (m)</th><th>Off-road (s)</th><th>Activity (°/s²)</th><th>Score</th></tr></thead><tbody>
+      <tr><td>Rolling hills / 54</td><td>Fuzzy</td><td>____</td><td>____</td><td>____</td><td>____</td></tr><tr><td>Rolling hills / 54</td><td>Crisp</td><td>____</td><td>____</td><td>____</td><td>____</td></tr><tr><td>________</td><td>Fuzzy</td><td>____</td><td>____</td><td>____</td><td>____</td></tr><tr><td>________</td><td>Crisp</td><td>____</td><td>____</td><td>____</td><td>____</td></tr>
+    </tbody></table></div>
+  </article>
+
+  <article class="lesson" id="mReview">
+    <h3>9. Check your understanding</h3>
+    <p>Answer these questions first, then expand each item to check your reasoning.</p>
+    <div class="quizList">
+      <details><summary>1. Why can a car have lateral error zero, but heading error nonzero?</summary><p>It can be on the road center while pointing in a different direction from the road tangent. With forward motion, it will then tend to move away from the center line.</p></details>
+      <details><summary>2. Why 25 rules, but no more than four nonzero firing strengths?</summary><p>There are five possible labels per input and two inputs, so the complete rule grid has 5 × 5 = 25 combinations. At most two adjacent sets per input have a nonzero membership here, producing at most 2 × 2 = 4 active combinations.</p></details>
+      <details><summary>3. If e = 1.2 m and h = 0, what does the controller output?</summary><p>e/2.4 = 0.5. Lateral Z and PS both have membership 0.5; heading Z has membership 1. Only Z/Z and PS/Z fire, with outputs 0 and 0.31 rad/s. The average is 0.155 rad/s (about 8.88°/s to the right).</p></details>
+      <details><summary>4. Is membership 0.7 the same as a 70% probability?</summary><p>No. It describes the degree to which the numerical input fits a linguistic set. It does not quantify the probability of an uncertain event, even if some membership degrees sum to 1.</p></details>
+      <details><summary>5. Why is the weighted average generally smoother than choosing one rule?</summary><p>In this system, neighboring output weights vary continuously with the inputs and the denominator remains positive. This gives a continuous control output rather than a step change at a crisp threshold.</p></details>
+      <details><summary>6. Does the experiment prove fuzzy logic is always better than crisp logic?</summary><p>No. The result depends on the membership scales, rule values, vehicle model, track and speed. Other continuous controllers, including PID, can also be smooth. Fuzzy logic's distinctive advantage is the ability to build graded control from understandable IF–THEN rules.</p></details>
+    </div>
+    <p class="callout"><b>Takeaway:</b> Numerical inputs → fuzzy memberships → weighted rule outputs → one numerical action → feedback. This is fuzzy logic as a control system; there is no training or machine learning in this game.</p>
+  </article>
+  <div class="manualActions bottomActions"><a class="control jump" href="#gameTop">↑ Return to the game</a></div>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['NL','NS','Z','PS','PL'];
+const full=['negative large','negative small','zero','positive small','positive large'];
+const colors=['#6ca7ff','#8ea9eb','#a4c2c8','#f3c379','#f99870'];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const radToDeg=180/Math.PI;
+const TRACK=800, HALF=5, DT=1/60, MAX_YAW=1.0, E_SCALE=2.4, H_SCALE=.30;
+const rule=(i,j)=>clamp((i-2)*.31+(j-2)*.44,-MAX_YAW,MAX_YAW);
+const shape = [
+ [[7,43],[3,22]],
+ [[9,33],[4.7,14],[1.5,7.5]],
+ [[11,29],[6.5,12],[2.0,6]]
+];
+function road(z,course){return shape[course].reduce((sum,[a,w])=>sum+a*Math.sin(z/w),0)}
+function slope(z,course){return shape[course].reduce((sum,[a,w])=>sum+a/w*Math.cos(z/w),0)}
+function wrapAngle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
+function membership(v){const x=clamp(v,-2,2);return names.map((_,i)=>Math.max(0,1-Math.abs(x-(i-2))))}
+function infer(e,h){
+ const u=e/E_SCALE,v=h/H_SCALE,a=membership(u),b=membership(v);
+ let sum=0,total=0,count=0,weights=[];
+ for(let i=0;i<5;i++){for(let j=0;j<5;j++){let w=a[i]*b[j];weights.push(w);sum+=w*rule(i,j);total+=w;if(w>1e-6)count++}}
+ const ci=clamp(Math.round(u)+2,0,4),cj=clamp(Math.round(v)+2,0,4);
+ return {e,h,a,b,weights,count,fuzzy:total?sum/total:0,crisp:rule(ci,cj),ci,cj};
+}
+function decide(s,course){return infer(road(s.z,course)-s.x,wrapAngle(Math.atan(slope(s.z,course))-s.heading))}
+function createCar(course){return {x:road(0,course)+1.8,z:0,heading:Math.atan(slope(0,course))-.12,t:0,absE:0,off:0,activity:0,lastU:0,score:0,finished:false,trail:[]}}
+function updateCar(s,controller,course,speed,manual=0,dt=DT){
+ if(s.finished)return;
+ let d=decide(s,course),u=controller==='manual'?manual*MAX_YAW:d[controller];
+ s.heading=clamp(wrapAngle(s.heading+u*dt),-1.38,1.38);
+ const dz=Math.min(TRACK-s.z,Math.max(0,speed*Math.cos(s.heading)*dt));
+ s.x+=speed*Math.sin(s.heading)*dt;s.z+=dz;
+ let error=Math.abs(road(s.z,course)-s.x);s.t+=dt;s.absE+=error*dt;
+ if(error>HALF)s.off+=dt;
+ if(s.t>dt+.001)s.activity+=Math.abs(u-s.lastU)*radToDeg;
+ s.lastU=u;
+ s.score+=dz*Math.max(0,1-error/HALF)*10;
+ if(s.trail.length===0||s.z-s.trail[s.trail.length-1].z>=1.5){s.trail.push({x:s.x,z:s.z});if(s.trail.length>60)s.trail.shift()}
+ if(s.z>=TRACK-1e-6)s.finished=true;
+}
+let course=0, speed=15, mode='fuzzy', f=createCar(course),c=createCar(course);
+let running=false,acc=0,last=0,keys=new Set(),touch=0,dirty=true,renderClock=0;
+function manualVal(){return clamp(touch+(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0),-1,1)}
+function tick(){updateCar(f,mode,course,speed,manualVal());updateCar(c,'crisp',course,speed);if(f.finished&&c.finished){running=false;acc=0;syncPlay()}}
+function syncPlay(){$('play').textContent=running?'Ⅱ Pause':f.finished&&c.finished?'↻ Race again':f.t?'▶ Resume':'▶ Start';$('step').disabled=running||(f.finished&&c.finished);$('finish').disabled=mode==='manual'||(f.finished&&c.finished);$('status').innerHTML='<span class="dot"></span>'+ (f.finished&&c.finished?'Both cars finished':running?'Race in progress':f.t?'Paused':'Ready to drive')}
+function reset(){running=false;acc=0;f=createCar(course);c=createCar(course);touch=0;keys.clear();dirty=true;syncPlay();render()}
+$('play').onclick=()=>{if(f.finished&&c.finished)reset();running=!running;acc=0;syncPlay();dirty=true};
+$('reset').onclick=reset;
+$('step').onclick=()=>{for(let i=0;i<6;i++)tick();dirty=true;render();syncPlay()};
+$('finish').onclick=()=>{if(mode==='manual')return;running=false;acc=0;for(let i=0;i<60000&&!(f.finished&&c.finished);i++)tick();syncPlay();dirty=true;render()};
+$('course').onchange=e=>{course=+e.target.value;reset()};
+$('speed').oninput=e=>{speed=+e.target.value;$('speedVal').value=Math.round(speed*3.6)+' km/h';dirty=true};
+$('mode').onchange=e=>{mode=e.target.value;$('leftTitle').textContent=mode==='manual'?'Manual driver':'Fuzzy controller';$('leftSub').textContent=mode==='manual'?'Your steering commands':'Overlapping sets · blended rules';$('touch').classList.toggle('hide',mode!=='manual');$('compareLeft').textContent=mode==='manual'?'Manual':'Fuzzy';$('liveSource').textContent=mode==='manual'?'Fuzzy preview · manual control':'Left vehicle · live inputs';reset()};
+window.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea,a,summary')||e.target.closest('#teachingManual'))return;let k=e.key.length===1?e.key.toLowerCase():e.key;if(mode==='manual'&&['ArrowLeft','ArrowRight','a','d'].includes(k)){e.preventDefault();keys.add(k)}if(e.code==='Space'&&!e.repeat&&!e.target.matches('button')){e.preventDefault();$('play').click()}});
+window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
+window.addEventListener('blur',()=>{keys.clear();touch=0});
+for(const [id,dir] of [['leftBtn',-1],['rightBtn',1]]){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch=dir});for(let evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>touch=0)}
+function fitCanvas(el){const dpr=Math.min(2,window.devicePixelRatio||1),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return null;if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr)}let ctx=el.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h}}
+function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function paintRoad(id,s,color,course){
+ const cv=fitCanvas($(id));if(!cv)return;const {ctx,w,h}=cv;
+ const scale=clamp(w/40,6.5,13.5),ys=h*.76,base=road(s.z,course);
+ const px=x=>w*.5+(x-base)*scale,py=z=>ys-(z-s.z)*scale;
+ const lo=s.z-(h-ys)/scale-2,hi=s.z+ys/scale+2;
+ ctx.fillStyle='#172b2b';ctx.fillRect(0,0,w,h);
+ // Background stripes and roadside posts anchor the scrolling world.
+ for(let z=Math.floor(lo/8)*8;z<=hi;z+=8){ctx.fillStyle=Math.round(z/8)%2===0?'#203633':'#1b302e';ctx.fillRect(0,py(z+8),w,scale*8+1)}
+ function path(off){ctx.beginPath();for(let z=lo;z<=hi+1;z+=.5){let x=px(road(z,course)+off),y=py(z);z===lo?ctx.moveTo(x,y):ctx.lineTo(x,y)}}
+ function strip(half,fill){ctx.beginPath();for(let z=lo;z<=hi;z+=.5){let x=px(road(z,course)-half),y=py(z);z===lo?ctx.moveTo(x,y):ctx.lineTo(x,y)}for(let z=hi;z>=lo;z-=.5)ctx.lineTo(px(road(z,course)+half),py(z));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+ strip(HALF+1,'#284946');strip(HALF+.32,'#7d8e89');strip(HALF,'#34434b');ctx.lineCap='round';ctx.lineJoin='round';
+ for(let off of [-HALF,HALF]){path(off);ctx.strokeStyle='#b5c4bb';ctx.lineWidth=1.6;ctx.stroke()}
+ path(0);ctx.strokeStyle='#bcc7b2';ctx.lineWidth=1.6;ctx.setLineDash([scale*2.0,scale*2.6]);ctx.lineDashOffset=s.z*scale;ctx.stroke();ctx.setLineDash([]);
+ for(let z=Math.ceil(lo/13)*13;z<hi;z+=13){for(let k of [-1,1]){const x=px(road(z,course)+k*(HALF+1.4)),y=py(z);ctx.fillStyle='#162322';ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d1cf89';ctx.fillRect(x-2,y-2,4,4)}}
+ for(let z=Math.max(0,Math.ceil(lo/100)*100);z<=Math.min(TRACK,hi);z+=100){let x=px(road(z,course)-HALF),y=py(z);ctx.fillStyle=z===TRACK?'#e9f4f8':'#9ed0d050';ctx.fillRect(x,y,HALF*2*scale,z===TRACK?4:2);ctx.fillStyle='#b8d6d4';ctx.font='10px system-ui';ctx.fillText(z===TRACK?'FINISH':z+' m',x-5,y-5)}
+ if(s.trail.length>1){ctx.beginPath();s.trail.forEach((p,i)=>i?ctx.lineTo(px(p.x),py(p.z)):ctx.moveTo(px(p.x),py(p.z)));ctx.lineTo(px(s.x),ys);ctx.strokeStyle=color+'85';ctx.lineWidth=2.3;ctx.stroke()}
+ // Visual connector: signed lateral displacement.
+ let cx=px(s.x),tx=px(road(s.z,course));ctx.strokeStyle=color+'88';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tx,ys);ctx.lineTo(cx,ys);ctx.stroke();ctx.setLineDash([]);
+ // Draw a vehicle, including when it moves beyond the visible bounds.
+ const clipped=clamp(cx,16,w-16);ctx.save();ctx.translate(clipped,ys);ctx.rotate(s.heading);const carW=scale*1.75,carL=scale*3.25;
+ ctx.fillStyle='#0007';rounded(ctx,-carW*.6+2,-carL*.54+4,carW*1.2,carL*1.1,5);ctx.fill();
+ ctx.fillStyle='#11181e';for(let side of [-1,1])for(let end of [-1,1]){rounded(ctx,side*carW*.51-2,end*carL*.3-4,4,8,1.5);ctx.fill()}
+ ctx.fillStyle=color;rounded(ctx,-carW/2,-carL/2,carW,carL,4);ctx.fill();ctx.fillStyle='#1b3343';rounded(ctx,-carW*.35,-carL*.29,carW*.7,carL*.24,3);ctx.fill();rounded(ctx,-carW*.35,carL*.15,carW*.7,carL*.18,2);ctx.fill();
+ ctx.fillStyle='#e9f4ee';ctx.fillRect(-carW*.36,-carL*.44,carW*.19,2);ctx.fillRect(carW*.17,-carL*.44,carW*.19,2);ctx.fillStyle='#c23c4a';ctx.fillRect(-carW*.36,carL*.41,carW*.19,2);ctx.fillRect(carW*.17,carL*.41,carW*.19,2);ctx.restore();
+ if(cx!==clipped){ctx.fillStyle='#ffce9d';ctx.font='bold 11px system-ui';ctx.textAlign=cx<0?'left':'right';ctx.fillText(cx<0?'← OFF SCREEN':'OFF SCREEN →',cx<0?12:w-12,ys-26);ctx.textAlign='left'}
+ if(s.finished){ctx.fillStyle='#0d1719d9';rounded(ctx,w/2-75,h/2-27,150,54,9);ctx.fill();ctx.textAlign='center';ctx.fillStyle=color;ctx.font='bold 18px system-ui';ctx.fillText('FINISHED',w/2,h/2-1);ctx.fillStyle='#e8f3ef';ctx.font='12px system-ui';ctx.fillText(s.t.toFixed(1)+' seconds',w/2,h/2+17);ctx.textAlign='left'}
+}
+function chart(id,actual,scale,unit){
+ let cv=fitCanvas($(id));if(!cv)return;const {ctx,w,h}=cv;ctx.clearRect(0,0,w,h);const l=32,r=12,t=11,b=23,span=w-l-r,bot=h-b;
+ const xx=v=>l+(v+2.5)/5*span,yy=v=>bot-v*(bot-t);
+ ctx.strokeStyle='#2d414f';ctx.lineWidth=1;ctx.font='10px system-ui';ctx.fillStyle='#9cb2c2';ctx.textAlign='right';
+ for(let m of [0,.5,1]){ctx.beginPath();ctx.moveTo(l,yy(m));ctx.lineTo(w-r,yy(m));ctx.stroke();ctx.fillText(m.toFixed(1),l-5,yy(m)+3)}
+ ctx.textAlign='center';
+ for(let i=-2;i<=2;i++){let x=xx(i);ctx.fillText((i*scale).toFixed(unit==='m'?1:0)+(i===2?' '+unit:''),x,h-7)}
+ for(let i=0;i<5;i++){ctx.strokeStyle=colors[i];ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=100;k++){let x=-2.5+k/20,m=membership(x)[i];if(k===0)ctx.moveTo(xx(x),yy(m));else ctx.lineTo(xx(x),yy(m))}ctx.stroke()}
+ let x=xx(clamp(actual/scale,-2.5,2.5));const active=membership(actual/scale);ctx.strokeStyle='#f1f7fb';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,t);ctx.lineTo(x,bot);ctx.stroke();ctx.setLineDash([]);
+ active.forEach((m,i)=>{if(m>0){ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(x,yy(m),4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke()}})
+}
+$('legend').innerHTML=names.map((n,i)=>'<span title="'+full[i]+'"><b style="background:'+colors[i]+'"></b>'+n+'</span>').join('');
+for(let id of ['eMembers','hMembers'])$(id).innerHTML=names.map((n,i)=>'<div title="'+full[i]+'">'+n+'<strong>0.00</strong></div>').join('');
+let ruleDOM=[];
+function initRules(){const cont=$('rules');cont.innerHTML='<div class="head">↓</div>'+names.map(x=>'<div class="head">'+x+'</div>').join('');for(let i=0;i<5;i++){let h=document.createElement('div');h.className='head';h.textContent=names[i];cont.append(h);for(let j=0;j<5;j++){let d=document.createElement('div');d.className='cell';let value=rule(i,j)*radToDeg;d.innerHTML='<b>'+Math.round(value)+'°</b><small>0.00</small>';d.title='IF lateral is '+full[i]+' AND heading is '+full[j]+', yaw rate = '+value.toFixed(1)+' deg/s';cont.append(d);ruleDOM.push(d)}}}
+initRules();
+const compareSpecs=[['Mean error','m',s=>s.t?s.absE/s.t:0],['Off-road','s',s=>s.off],['Steering activity','°/s²',s=>s.t?s.activity/s.t:0]];
+$('comparisons').innerHTML=compareSpecs.map(([label,unit],i)=>'<div class="compareRow"><span>'+label+'</span>'+['f','c'].map(k=>'<div class="barVal '+(k==='c'?'amber':'')+'"><span id="'+k+'v'+i+'">0.0</span><div class="barTrack"><div id="'+k+'b'+i+'"></div></div></div>').join('')+'</div>').join('');
+function metric(prefix,s){$(prefix+'Score').textContent=Math.round(s.score).toLocaleString('en-US');$(prefix+'Dist').textContent=Math.floor(s.z)+' m';$(prefix+'Progress').style.width=(100*s.z/TRACK)+'%';
+ let e=Math.abs(road(s.z,course)-s.x),off=e>HALF,el=$(prefix+'Safe');el.classList.toggle('danger',off);el.textContent=s.finished?'FINISHED':off?'OFF TRACK':'ON TRACK';
+ $(prefix+'Err').textContent=(s.t?s.absE/s.t:0).toFixed(2)+' m';$(prefix+'Off').textContent=s.off.toFixed(1)+' s';$(prefix+'Jerk').textContent=(s.t?s.activity/s.t:0).toFixed(1)+' °/s²'}
+function render(){
+ paintRoad('fRoad',f,'#54e1b5',course);paintRoad('cRoad',c,'#ffbc69',course);metric('f',f);metric('c',c);
+ const d=decide(f,course),q=decide(c,course);
+ $('lat').textContent=d.e.toFixed(2)+' m';$('heading').textContent=(d.h*radToDeg).toFixed(1)+'°';chart('eChart',d.e,E_SCALE,'m');chart('hChart',d.h*radToDeg,H_SCALE*radToDeg,'°');
+ for(const [id,arr] of [['eMembers',d.a],['hMembers',d.b]])Array.from($(id).children).forEach((el,i)=>{el.querySelector('strong').textContent=arr[i].toFixed(2);el.style.background=arr[i]?'linear-gradient(0deg,'+colors[i]+'35 '+arr[i]*100+'%,#1c2c38 '+arr[i]*100+'%)':'#1c2c38';el.style.color=arr[i]?colors[i]:'#95a7b7'});
+ ruleDOM.forEach((el,i)=>{let strength=d.weights[i];el.style.backgroundColor='rgba(84,225,181,'+(.025+strength*.40)+')';el.style.borderColor=strength>.000001?'rgba(84,225,181,'+(.3+strength*.65)+')':'#293b49';el.querySelector('small').textContent=strength.toFixed(2)});
+ $('fSteer').textContent=(d.fuzzy*radToDeg).toFixed(1)+'°/s';$('cSteer').textContent=(q.crisp*radToDeg).toFixed(1)+'°/s';
+ $('fRuleInfo').textContent=d.count+' active '+(d.count===1?'rule':'rules')+(mode==='manual'?' · preview only':' · blended');$('cRuleInfo').textContent=names[q.ci]+' × '+names[q.cj]+' · one rule';
+ compareSpecs.forEach(([name,unit,fn],i)=>{let a=fn(f),b=fn(c),max=Math.max(a,b,.0001);for(let [k,v] of [['f',a],['c',b]]){$(k+'v'+i).textContent=v.toFixed(i===0?2:1)+' '+unit;$(k+'b'+i).style.width=100*v/max+'%'}});
+ let msg='Start the race to compare the two methods.';if(f.t>0){let a=f.absE/f.t,b=c.absE/c.t,sa=f.activity/f.t,sb=c.activity/c.t,label=mode==='fuzzy'?'Fuzzy':'Manual';let winner=Math.abs(a-b)<.01?'Both cars have similar mean error.':(a<b?label:'Crisp')+' currently tracks closer to center.';let smooth=Math.abs(sa-sb)<.01?'Steering activity is similar.':(sa<sb?label:'Crisp')+' has lower steering activity.';msg=winner+' '+smooth;if(f.finished&&c.finished)msg='Final: '+winner.replace('currently ','')+' '+smooth+' Scores: '+Math.round(f.score)+' vs. '+Math.round(c.score)+'.'}
+ $('verdict').textContent=msg;dirty=false;
+}
+function loop(now){let dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(running){acc+=dt;while(acc>=DT&&running){acc-=DT;tick()}dirty=true}if(dirty&&now-renderClock>=32){render();renderClock=now}requestAnimationFrame(loop)}
+window.addEventListener('resize',()=>{dirty=true;render()});syncPlay();render();requestAnimationFrame(loop);
+// Expose the deterministic plant/controller functions for classroom experiments in the browser console.
+window.FuzzyDrive={road,slope,membership,rule,infer,decide,createCar,updateCar};
+// The teaching calculator reuses infer(), membership(), rule(), and the same scales.
+$('manualRuleRows').innerHTML=names.map((n,i)=>'<tr><th scope="row">'+n+'</th>'+names.map((_,j)=>'<td class="'+(i>=3&&(j===2||j===3)?'ruleHighlight':'')+'">'+rule(i,j).toFixed(2)+'</td>').join('')+'</tr>').join('');
+function updateCalculator(){
+ const e=Number($('calcE').value),h=Number($('calcH').value);
+ const d=infer(e,h);
+ $('calcEVal').textContent=e.toFixed(2)+' m';
+ $('calcHVal').textContent=h.toFixed(2)+' rad ('+(h*radToDeg).toFixed(1)+'°)';
+ $('calcFuzzy').textContent=(d.fuzzy*radToDeg).toFixed(2)+'°/s';
+ $('calcCrisp').textContent=(d.crisp*radToDeg).toFixed(2)+'°/s';
+ $('calcFuzzyRad').textContent=d.fuzzy.toFixed(4)+' rad/s';
+ $('calcCrispRad').textContent=d.crisp.toFixed(4)+' rad/s · '+names[d.ci]+'/'+names[d.cj];
+ $('calcMembership').innerHTML=[['Lateral',d.a],['Heading',d.b]].map(([label,arr])=>'<tr><th scope="row">'+label+'</th>'+arr.map((v,i)=>'<td style="color:'+(v>0?colors[i]:'#95a7b7')+';font-weight:'+(v>0?'700':'400')+'">'+v.toFixed(3)+'</td>').join('')+'</tr>').join('');
+ let rows='',sum=0,weight=0;
+ d.weights.forEach((w,index)=>{
+  if(w<=1e-12)return;
+  const i=Math.floor(index/5),j=index%5,r=rule(i,j),product=w*r;
+  sum+=product;weight+=w;
+  rows+='<tr><td>'+names[i]+' / '+names[j]+'</td><td>'+w.toFixed(4)+'</td><td>'+r.toFixed(2)+'</td><td>'+product.toFixed(4)+'</td></tr>';
+ });
+ $('calcActive').innerHTML=rows+'<tr class="totalRow"><td>Total</td><td>'+weight.toFixed(4)+'</td><td>—</td><td>'+sum.toFixed(4)+'</td></tr>';
+ $('calcEquation').textContent='u = '+sum.toFixed(4)+' / '+weight.toFixed(4)+' = '+d.fuzzy.toFixed(4)+' rad/s';
+}
+$('calcE').oninput=updateCalculator;$('calcH').oninput=updateCalculator;
+$('calcReset').onclick=()=>{$('calcE').value='3.12';$('calcH').value='.12';updateCalculator()};
+$('openManual').onclick=()=>{if(running){running=false;acc=0;syncPlay();dirty=true;render()}};
+$('printManual').onclick=()=>window.print();
+updateCalculator();
+</script>
+</body>
+</html>
