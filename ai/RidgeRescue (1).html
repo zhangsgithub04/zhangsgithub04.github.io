@@ -1,0 +1,429 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ridge Rescue</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102926;color:#f6f5e6;font:16px system-ui}main{max-width:1230px;margin:auto;padding:2vw}header,nav,.row,footer{display:flex;align-items:center;gap:10px}header{margin-bottom:24px}h1{font-size:25px;letter-spacing:-1px;margin:0 auto 0 0}button{background:#23443f;color:inherit;border:1px solid #42615a;padding:10px 14px;border-radius:9px;font:600 14px system-ui;cursor:pointer}button:hover,button.active{background:#41675b;border-color:#afe1b4}button:disabled{opacity:.45;cursor:default}section{display:grid;grid-template-columns:1fr 325px;gap:24px}article{min-width:0}aside{background:#193732;border:1px solid #36534a;border-radius:17px;padding:21px}#map{display:block;width:100%;border-radius:16px;touch-action:none;cursor:crosshair;background:#bada91}small{color:#a3ddae;font:bold 13px monospace;letter-spacing:1.4px}h2{margin:6px 0;font-size:26px}p{line-height:1.5;color:#c4d7ce;margin:8px 0 16px}nav button{flex:1;padding:10px 5px}.active,.gold{color:#ffde80}#go{background:#ffcd66;color:#172e29;width:100%;font-size:17px;margin:14px 0;border:none;padding:14px}meter{width:100%;height:20px;accent-color:#9eeb90}.row{justify-content:space-between;margin-top:15px}#note{font-size:15px;min-height:68px}table{width:100%;text-align:right;font:14px monospace;border-collapse:collapse}th,td{padding:8px 0;border-bottom:1px solid #35544c}th{color:#aecac0}th:first-child,td:first-child{text-align:left}footer{flex-wrap:wrap;font-size:14px;color:#d6e4d9;margin:14px 0;gap:16px}i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px}details{margin-top:18px;line-height:1.55}summary{cursor:pointer;color:#ffdb8e}#levels button{padding:8px 12px}#levels{display:flex;gap:5px} @media(max-width:850px){section{grid-template-columns:1fr;gap:0}main{padding:12px}h1{font-size:19px}header{margin-bottom:12px;gap:5px}#levels button{padding:6px 9px}#levels small{display:none}#note{min-height:0}footer{gap:9px}}
+dialog{width:min(690px,96vw);max-height:90dvh;background:#193732;color:#fff;border:1px solid #658677;border-radius:15px;padding:0 4% 24px}dialog::backdrop{background:#071b19cf}h3{color:#a3ddae;margin:24px 0 8px}.formula{display:block;padding:12px;background:#102926;border-radius:9px;color:#ffdc87;line-height:1.6}dialog summary{padding:9px 0}dialog p{color:#e1ebe6}dialog details{margin:6px 0}header{flex-wrap:wrap}#brushes{display:grid;grid-template-columns:1fr 1fr;gap:6px}#brushes button.active,#testStage{background:#ffcd66;color:#102926}#studio label{display:block;margin:14px 0 4px}#studio input,#studio>button{width:100%;margin-top:6px;padding:10px;border-radius:8px;font-size:16px}#studio input{background:#102926;border:1px solid #678e78;color:white}#studio p{font-size:14px;margin:10px 0}#titleText{overflow-wrap:anywhere}#map{user-select:none}@media(max-width:850px){#brushes{grid-template-columns:repeat(3,1fr)}#brushes button{padding:9px 3px}#studio{padding:12px}}
+#lesson{width:min(920px,96vw);padding:18px}#lab{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}#lesson h2{margin-top:16px}#modes{gap:4px}#modes button{padding:10px 2px}@media(max-width:700px){#lab{grid-template-columns:1fr}#gridDemo{max-height:220px}}#modes{display:grid;grid-template-columns:repeat(3,1fr)}nav{flex-wrap:wrap}nav button{min-width:50px}nav button:last-child{min-width:95px}#modes button:last-child{min-width:0}td,th{font-size:13px}select{padding:6px;border-radius:6px;font-size:15px}#gamePanel select{float:right;width:55%}</style>
+<main><header><svg width="41" height="38" viewBox="0 0 42 38"><path fill="#ffcf67" d="M0 34L18 3L26 17L31 10L42 34Z"/><path fill="#15332c" d="M10 28L18 14L26 28Z"/></svg><h1>Ridge Rescue</h1><button style="background:#ffcd66;color:#102926" onclick="teach(mode||1)">Algorithm tutorials</button><button class="gold" id="editorButton" onclick="editStage()">Stage editor</button><div id="levels"><small style="align-self:center;margin-right:8px">MISSION</small><button onclick="init(0)">01</button><button onclick="init(1)">02</button><button onclick="init(2)">03</button><button id="customTab" hidden onclick="init(3)">Mine</button></div><button onclick="init(level)">Reset</button></header>
+<section><article><svg id="map" viewBox="0 0 780 540" aria-label="Rescue map, use arrow keys to plan"></svg>
+<footer><span><i style="background:#bada91"></i>Grass · <span class="grassValue">1</span></span><span><i style="background:#d29a59"></i>Mud · <span class="mudValue">5</span></span><span>⛰ Peaks block travel</span><span><i style="background:#65d2d3"></i>Searched</span><span><i style="background:#ffcf67"></i>Route</span></footer>
+</article><aside id="studio" hidden>
+<small>STAGE EDITOR · 13 × 9</small>
+<h2>Build a rescue</h2>
+<p>Pick a brush and drag across the map. Move the rover and tent by tapping their new tiles.</p>
+<div id="brushes"><button data-key=".">Grass · <span class="grassValue">1</span></button><button data-key="~">Mud · <span class="mudValue">5</span></button><button data-key="#">Mountain</button><button data-key="S">Rover</button><button data-key="G">Tent</button></div>
+<div class="row"><button id="undoPaint" onclick="restoreEdit()">Undo</button><button onclick="blankStage()">Blank map</button></div>
+<label>Stage name<input id="stageName" maxlength="40" placeholder="My rescue"></label>
+<div class="row" style="gap:14px"><label>Grass cost<input id="grassInput" type="number" min="1" max="99" step="1" oninput="validateStage()"></label><label>Mud cost<input id="mudInput" type="number" min="1" max="99" step="1" oninput="validateStage()"></label></div>
+<p>Energy per entry · 1–99. The tent uses the grass cost. Starting is free.</p>
+<button onclick="grassInput.value=1;mudInput.value=5;validateStage()">Restore costs (1, 5)</button>
+<label>Battery capacity<input type="number" id="capacity" min="1" max="12000" step="1" oninput="validateStage()"></label>
+<p id="checkStage" aria-live="polite"></p>
+<button id="minimum" onclick="capacity.value=minEnergy;validateStage()">Use minimum energy</button>
+<button id="testStage" onclick="playStage()">Play stage</button>
+<button id="exportStage" onclick="shareStage()">Save playable HTML</button>
+<p>Save a separate game file to keep or share this stage. It opens directly on your map and includes the editor and manual.</p>
+<button onclick="init(level)">Discard edits</button>
+</aside>
+<aside id="gamePanel"><small id="tag"></small><h2 id="titleText"></h2><p>Deliver medicine to the red tent before the rover runs out of power.</p>
+<button style="width:100%;margin-bottom:12px;color:#ffdb83" onclick="openGuide()">Teaching manual &amp; solutions</button><button style="width:100%;margin-bottom:12px" onclick="openRoute()">Parent links &amp; stack tutorial</button><div style="display:grid;gap:8px;margin:6px 0 14px"><label>Stop rule <select id="stopRule" onchange="changePolicy()"><option value="first">First hit</option><option selected value="optimal">Optimal</option></select></label>
+<label>Objective <select id="metric" onchange="changePolicy()"><option value="hops">Fewest hops</option><option selected value="effort">Least effort</option></select></label>
+<details style="margin:0"><summary>How the settings work</summary><p>First hit stops at the first discovered route. Optimal continues until no better score is possible. Hops charge one per move. Effort charges the terrain weight. Your battery always pays effort.</p><p>DFS uses branch and bound in optimal mode. BFS with optimal effort uses FIFO label correction, revisiting cheaper arrivals. Deepening raises a depth or effort threshold, so its first solution is already optimal. Dijkstra and A* use the selected weights. Ties may give different routes.</p><p>Changing a setting clears the comparison and reruns the selected planner. Stars show the true minima for both measures.</p></details></div><nav id="modes"><button onclick="manual()">You</button><button onclick="run(1)">BFS</button><button onclick="run(2)">Dijkstra</button><button onclick="run(3)">A*</button><button onclick="run(4)">DFS</button><button onclick="run(5)">Deepening</button></nav>
+<label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input style="width:19px;height:19px;accent-color:#ffcd66" type="checkbox" id="showEvents" checked onchange="switchEvents()">Show intermediate steps</label>
+<div id="controlsBox" hidden style="background:#102926;padding:10px;border-radius:9px;margin-top:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><small style="letter-spacing:0" id="progressText"></small><select id="speedMs" aria-label="Search playback speed" onchange="if(playing){pauseSearch();playSearch()}"><option value="800">Slow</option><option selected value="150">Normal</option><option value="35">Fast</option></select></div>
+<input id="timeline" aria-label="Search event" type="range" min="0" style="width:100%;accent-color:#ffcd66" oninput="seekSearch(+this.value)">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+<button id="prevEvent" onclick="seekSearch(frameIndex-1)">Previous</button><button id="nextEvent" onclick="seekSearch(frameIndex+1)">Next step</button>
+<button id="playToggle" onclick="playSearch()">Pause</button><button id="skipEvents" onclick="seekSearch(playback.length-1)">Finish</button></div>
+<div style="font-size:14px;margin-top:6px"><span style="color:#ffac95">Red · current</span> &nbsp; <span style="color:#c7b5ff">Purple · frontier or DFS stack</span></div></div>
+<div class="row"><b id="steps"></b><b id="energy"></b></div><meter id="bar" min="0"></meter>
+<div class="row"><button onclick="undo()">Undo step</button><button onclick="manual()">Clear route</button></div>
+<button id="go" onclick="drive()">Send rover</button><p id="note" aria-live="polite"></p>
+<table><thead><tr><th>Planner</th><th>Hops</th><th>Effort</th><th>Seen</th></tr></thead><tbody id="results"></tbody></table><p style="font-size:14px">★ marks the minimum in each column. Seen counts search work.</p><button style="width:100%" onclick="comparePaths()">Compare hops and effort</button>
+
+<button style="margin-top:16px" onclick="downloadGame()">Save offline HTML</button></aside></section></main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row" style="position:sticky;top:0;background:#193732;padding:10px 0;margin:0"><small>RIDGE RESCUE · FIELD GUIDE</small><button onclick="guide.close()">Back to game</button></div>
+<button onclick="guide.close();teach(mode||1)">Open step-by-step algorithm tutorials</button><h2 id="guideTitle">What does “shortest” mean?</h2>
+<p>For a path P = (v₀, v₁, …, vₖ), the rover starts at v₀ and enters k more tiles. Each move traverses one edge.</p>
+<div class="formula"><b>Fewest hops</b> · Minimize H(P) = k<br><b>Least total effort</b> · Minimize E(P) = Σᵢ₌₁ᵏ w(vᵢ)</div>
+<p>A hop counts as one move on any terrain. Effort adds the energy required to enter each tile, including the tent. Starting is free. BFS and iterative deepening DFS minimize hops. Dijkstra and A* minimize effort when set to Optimal and Least effort. Ordinary DFS stops at the first route it finds.</p>
+<h3 id="compareTitle">Compare two routes</h3>
+<table><thead><tr><th>Objective</th><th>Hops</th><th>Effort</th><th>Fits?</th></tr></thead><tbody id="compareRows"></tbody></table>
+<p id="compareNote"></p>
+<nav><button onclick="guide.close();run(1)">Run current BFS</button><button onclick="guide.close();run(2)">Run current Dijkstra</button></nav>
+<p>If every move costs the same positive amount c, then E = c × H. Both objectives rank routes identically. With different weights, even two routes tied for fewest hops can use different amounts of energy. Try Mission 3.</p>
+<p>The battery sets a separate feasibility test. A route succeeds when E ≤ battery capacity. The number of tiles examined during planning does not drain the battery.</p>
+<p>Try a route yourself first. Then use the worked solution to explain why it succeeds or fails and how much work each planner does.</p>
+<h3>1. Plan before you drive</h3>
+<p>Choose <b>You</b>. Start at the yellow rover. Click a neighboring dotted tile or use the arrow keys. Continue from the yellow line to the red tent. You can move up, down, left or right. Mountains block travel. Undo removes one step. Clear route starts a new attempt. Reset also clears the comparison table.</p>
+<p>The energy meter shows the planned cost against the battery limit. <b>Send rover</b> tests your plan. If the rover cannot pay for the next tile, it stops. Choose another planner or clear your route to retry.</p>
+<p>Enable <b>Show intermediate steps</b> and choose a planner. Pause or drag the slider to inspect each search event. Deepening replays its final successful pass. Finish reveals the route. Turn the switch off for an immediate route without search shading. Turning it back on restarts the search. The rover moves separately when you press Send rover.</p><h3>2. Turn the map into a graph</h3>
+<p>Each accessible tile is a <b>node</b>. Each legal move is a directed <b>edge</b>. Its weight is the cost of entering the destination. Starting is free. Grass and the tent cost <span class="grassValue">1</span> per entry. Mud costs <span class="mudValue">5</span>. Change both in Stage editor, then choose Play stage.</p>
+<div class="formula">Energy = (steps − mud entries) × grass cost + mud entries × mud cost</div>
+<p>Try equal costs. BFS now minimizes energy too. Then make mud cheaper than grass and compare the routes again.</p>
+<h3>3. Follow the current mission</h3>
+<p id="promptText"></p>
+<details id="worked"><summary>Reveal the solution and trace the route</summary>
+<table><thead><tr><th>Planner</th><th>Hops</th><th>Mud</th><th>Effort</th><th>Seen</th></tr></thead><tbody id="answers"></tbody></table>
+<p id="why"></p>
+<nav><button onclick="tracePlan(1)">BFS</button><button onclick="tracePlan(2)">Dijkstra</button><button onclick="tracePlan(3)">A*</button><button onclick="tracePlan(4)">DFS</button><button onclick="tracePlan(5)">Deepening</button></nav>
+<p id="moves"></p>
+<label for="scrub">Move through the planned route</label><input type="range" id="scrub" min="0" oninput="traceStep()" style="width:100%;accent-color:#ffcd66">
+<div class="formula" id="reading" aria-live="polite"></div>
+<p>Rows count down from 1. Columns count right from 1. The slider can inspect the entire plan even when the rover would stop.</p>
+<button onclick="guide.close();run(traceMode)">Show this search on the map</button>
+</details>
+<h3>4. How stopping changes the search</h3><p>First hit ends on discovery. Optimal DFS saves each improved route and backtracks until no cheaper branch remains. Optimal BFS for effort uses FIFO label correction and requeues improved tiles. Deepening uses a move limit for hops and an increasing effort bound for energy. Both priority planners use unit weights for hops and terrain costs for effort.</p><h3>Standard algorithm examples</h3>
+<p>Imagine a waiting list called the <b>frontier</b>. Start with the rover’s tile. Take one tile from the list, check its legal neighbors and add promising ones. The planners differ in how they choose the next tile.</p>
+<p><b>Deepening (IDDFS)</b> repeatedly runs depth-first search with a larger move limit. A route shorter than the first successful limit would have been found in an earlier pass. On a four-direction grid, the horizontal and vertical gaps give a safe lower bound on remaining moves. Compare the result with BFS for steps and with Dijkstra for energy.</p><p><b>Depth-first search (DFS)</b> follows the first unvisited neighbor in up, left, down, right order. At a dead end it removes the current node from the stack and tries another branch from the parent. It finds a reachable goal on this finite map but cannot guarantee the fewest steps or least energy. Backtracking is planning work and costs no rover energy.</p><p><b>Breadth-first search (BFS)</b> takes the oldest entry first. It checks all tiles one move away before those two moves away. That guarantees the fewest steps. Mud counts as one step too.</p>
+<p><b>Dijkstra</b> takes the tile with the lowest energy spent so far, called <b>g</b>. For a neighbor, add its entry cost to g. If this improves the best known cost, update the cost and remember which tile led there.</p>
+<p><b>A*</b> chooses the smallest f = g + h. The estimate h is Manhattan distance (horizontal gap plus vertical gap) multiplied by the cheaper entry cost. Each move closes at most one unit of distance and costs at least that much, so h never overestimates the energy required.</p>
+<p><b>Mission 1 decision with default costs (grass 1, mud 5).</b> After three steps right, g = 3. Going right into mud gives g = 8 and h = 8, so f = 16. Going down onto grass gives g = 4 and h = 10, so f = 14. A* gives the downward option higher priority even though it moves away from the tent. It still compares all waiting tiles.</p>
+<button onclick="guide.close();openRoute()">Trace parent links and practice stack operations</button><p>When the planner takes the goal from the frontier, it follows remembered predecessors back to the start and reverses that list to draw the yellow route. The rover pays only for moves on that route.</p>
+<h3>5. Read the evidence</h3>
+<p><b>Seen</b> counts tiles taken from the frontier, including the start and goal. Blue shading marks examined grass. Examined mud keeps its brown color. Seen measures search work, and steps measure travel. A* breaks equal scores by preferring smaller h. Different tie choices can change the counts or select another equally good route.</p>
+<h3>Built-in examples and quiz · Grass 1, mud 5</h3><details><summary>Mission 1 · Why does the fewest-hop route fail?</summary><p>The tent is 12 columns away in the same row. Only a straight line can reach it in 12 moves. Five mud entries raise the cost to 12 + 20 = 32. After three grass and three mud entries the rover has spent 18. Its remaining 2 cannot pay for the fourth mud tile. The 18-step grass route leaves 2 at the tent.</p></details>
+<details><summary>Mission 2 · Can different planners agree?</summary><p>BFS, Dijkstra and A* find 20 steps with one mud entry, costing 24 of 25. A* examines 35 tiles while the others examine 75. A better search strategy can reduce planning work even when travel costs stay the same.</p></details>
+<details><summary>Mission 3 · Can equal-length routes cost different amounts?</summary><p>Both routes take 20 steps. BFS enters mud twice and costs 28. Dijkstra and A* enter mud once and cost exactly 24. The rover reaches the tent with zero energy left.</p></details>
+<h3>Design your own experiment</h3><p>Open Stage editor to copy the current map. Choose Blank map, then paint five mud tiles in the direct line between the rover and the tent. Set the battery to 14. Can you predict which planners succeed? Try adding mountains to block one detour. Use Save playable HTML before replacing your custom stage or closing the page. Moving a marker leaves grass behind.</p><h3>6. Check your understanding</h3>
+<p>Would it be better to take 14 steps with two mud entries or 19 steps entirely on grass?</p>
+<nav><button onclick="feedback.textContent='Try again. Each of the two mud entries adds 4 to the base cost of 14.'">14 steps</button><button onclick="feedback.textContent='Correct. The shorter route costs 14 + 8 = 22. The grass route costs 19 and saves 3 energy.'">19 steps</button></nav><p id="feedback" aria-live="polite"></p>
+<button onclick="guide.close()">Return to your mission</button>
+</dialog>
+<dialog id="lesson" aria-labelledby="lessonTitle">
+<div class="row" style="margin:0 0 10px"><small>ALGORITHM TUTORIALS</small><button onclick="lesson.close()">Back to game</button></div>
+<nav id="choices"><button onclick="teach(1)">BFS</button><button onclick="teach(4)">DFS</button><button onclick="teach(2)">Dijkstra</button><button onclick="teach(3)">A*</button><button onclick="teach(5)">Deepening</button></nav>
+<h2 id="lessonTitle"></h2><p id="rule"></p>
+<div id="lab"><div><svg id="gridDemo" viewBox="0 0 390 270" width="100%" aria-label="Search progression on the current mission"></svg>
+<div style="font-size:14px;line-height:1.7">S start · G goal · # mountain · <span class="mudValue">5</span> mud<br><span style="color:#ffcd66">■ Current</span> · <span style="color:#72c6ec">■ Seen</span> · <span style="color:#b7a2ff" id="keyText"></span></div></div>
+<div><b id="count"></b><input type="range" id="cursorStep" min="0" oninput="showFrame()" style="width:100%;accent-color:#ffcd66">
+<nav><button id="backStep" onclick="moveFrame(-1)">Previous</button><button id="nextStep" onclick="moveFrame(1)">Next step</button><button onclick="moveFrame(999)">Finish</button></nav>
+<button id="deadEnd" style="margin-top:8px" onclick="cursorStep.value=framesNow.findIndex(f=>f.back)-1;showFrame()">Jump to first dead end</button><p id="decision" aria-live="polite"></p><div id="waiting" class="formula"></div></div></div>
+<details><summary>How to read the search</summary><p>Each square is a node. Both DFS variants try up, left, down, right. The other planners check right, up, down, left. Coordinates are (row, column), starting at (1, 1) in the upper left. An unmarked open tile and the tent cost <span class="grassValue">1</span> to enter. Mud costs <span class="mudValue">5</span>.</p><p>Seen counts distinct nodes examined, including S and G. DFS backtracking events do not increase that count. The planner remembers which node led to each tile. At G, it follows these links back to S to recover the route. Only travel on the final yellow line uses battery.</p></details>
+<p id="challenge"></p><button onclick="lesson.close();run(lessonMode)">Run this planner in the game</button>
+</dialog>
+<dialog id="rebuild" aria-labelledby="rebuildTitle">
+<div class="row" style="position:sticky;top:0;background:#193732;padding:10px 0;margin:0"><small>PATH RECONSTRUCTION</small><button onclick="rebuild.close()">Back to game</button></div>
+<h2 id="rebuildTitle">How do we recover the route?</h2>
+<p>Search may examine many side streets. The rover needs only the chain of moves that led to the goal. Follow one parent at a time to find that chain.</p>
+<h3>1. Remember where each node came from</h3>
+<p>Suppose we travel from S through A and B to G. When we reach B from A, store <code>parent[B] = A</code>. The child points backward to its predecessor.</p>
+<div class="formula">Parent links &nbsp; G → B → A → S → null<br>Forward route &nbsp; S → A → B → G</div>
+<p>The start has no parent. A separate “seen” flag tells us whether we found a node, but cannot tell us how to get there. The game uses an object called <code>prev</code> as its parent table, indexed by tile ID.</p>
+<h3>2. Push backward, pop forward</h3>
+<p>Push G, B, A, then S. The last item pushed comes out first (LIFO). Pop S first, then A, B and G. The four nodes describe three moves because the rover starts at S.</p>
+<label>Practice with <select id="casePick" onchange="chooseRoute(+this.value)" style="padding:8px;font-size:16px"><option value="0">Four-node example</option><option value="1">BFS</option><option value="2">Dijkstra</option><option value="3">A*</option><option value="4">DFS</option><option value="5">Deepening</option></select></label>
+<p id="routeOrigin"></p>
+<div class="formula" id="operation" aria-live="polite"></div>
+<input aria-label="Reconstruction operation" id="opIndex" type="range" min="0" oninput="drawRoute()" style="width:100%;accent-color:#ffcd66">
+<nav><button id="opBack" onclick="advanceOp(-1)">Previous</button><button id="opNext" onclick="advanceOp(1)">Next</button><button onclick="opIndex.value=traceNodes.length;drawRoute()">All pushed</button><button onclick="opIndex.value=opIndex.max;drawRoute()">Finish</button></nav>
+<p><b>Stack</b> · bottom to top, rightmost pops first</p><div class="formula" id="lifoView"></div>
+<p><b>Forward path</b> · in travel order</p><div class="formula" id="outputView"></div>
+<details><summary>Inspect the parent table for this route</summary><table><thead><tr><th>Child</th><th>Parent</th></tr></thead><tbody id="linkRows"></tbody></table></details>
+<h3>3. Read the JavaScript</h3>
+<p>For optimal DFS, copy the active stack each time the best score improves. The final saved copy supplies the route. The search supplies the parent table. The function below runs after the goal is reached. If the goal is unreachable, report no route and skip reconstruction.</p>
+<pre id="routeCode" class="formula" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<p><b>BFS</b> records the parent on first discovery. <b>Dijkstra and A*</b> update the parent whenever a cheaper route to a node is found. Their search queues decide which node to examine next. The reconstruction stack is separate and is used only after the goal is selected.</p>
+<p><b>DFS and Deepening</b> push a node when entering a branch and pop it when backing out. At each hit, their active stack contains the forward route from bottom to top. For practice, the demonstration derives equivalent parent links from that stack.</p>
+<p>For a route with k nodes, reconstruction uses k pushes and k pops, taking O(k) time and O(k) extra space. The parent table can hold up to one entry per discovered node.</p>
+<details><summary>Check yourself · Why stop at S instead of testing whether the tile ID is zero?</summary><p>Tile 0 is a valid location. Use an explicit stop at the start or a null sentinel. Otherwise a route through the upper-left tile could be cut short.</p></details>
+</dialog>
+<script>
+const source='<!doctype html>'+document.documentElement.outerHTML;
+function downloadGame(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([source],{type:'text/html'}));a.download='RidgeRescue.html';a.click()}
+const maps=[
+['##...##....##','#.....#..#..#','..##....##...','...#..#....#.','S...~~~~~...G','.#..###..##..','..#.....~....','#...##....#.#','##......###..'],
+['...#...#....G','.#.#.#.#.###.','.#...#.~...#.','.###.###.#.#.','...~...#.#...','##.###.#.###.','...#...~...#.','.###.#####.#.','S....~.......'],
+['..#....#....#','..#.#..#.#..G','....#..~.#.##','###.##.#.~...','...~...###.#.','.#.###.....#.','.#...#.###.~.','S###.~...###.','...~...#.....']];
+let driving=false,level,t,start,goal,budget,path,mode,seen,records,timer,won,pos;
+let grassWeight=1,mudWeight=5;
+function displayWeights(){
+for(const el of document.querySelectorAll('.grassValue'))el.textContent=grassWeight;
+for(const el of document.querySelectorAll('.mudValue'))el.textContent=mudWeight
+}
+const labels=['You','BFS','Dijkstra','A*','DFS','Deepening'],x=i=>i%13*60+30,y=i=>Math.floor(i/13)*60+30,dist=(a,b)=> (Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)))/60,cost=i=>t[i]=='~'?mudWeight:grassWeight,total=p=>p.slice(1).reduce((a,i)=>a+cost(i),0);
+function neighbors(u){return [u+1,u-13,u+13,u-1].filter(v=>t[v]&&t[v]!='#'&&dist(u,v)==1)}
+function recoverPath(prev, start, goal) {
+  const stack = [], path = [];
+  let node = goal;
+  while (true) {
+    stack.push(node);
+    if (node === start) break;
+    node = prev[node];
+  }
+  while (stack.length) {
+    path.push(stack.pop());
+  }
+  return path;
+}
+let traceNodes=[],traceParents={},traceNames;
+function openRoute(){
+if(playing)pauseSearch();
+routeCode.textContent=recoverPath.toString();
+chooseRoute(mode||0);rebuild.showModal();rebuild.scrollTop=0
+}
+function chooseRoute(m){
+casePick.value=m;
+let sol=m?solve(m):null;
+traceParents=sol?.prev||{};
+if(!sol)traceParents={S:null,A:'S',B:'A',G:'B'};
+else if(!sol.prev)sol.p.forEach((v,i)=>traceParents[v]=i?sol.p[i-1]:null);
+traceNames=v=>v==null?'null':!m?v:v==start?'S':v==goal?'G':'('+(1+Math.floor(v/13))+','+(1+v%13)+')';
+traceNodes=[];
+for(let v=m?goal:'G';v!=null;v=traceParents[v])traceNodes.push(v);
+routeOrigin.textContent=m?labels[m]+' · '+titleText.textContent+' · (row, column), starting at (1,1). '+(m>=4?'Links derived from the active DFS stack.':'Links recorded by the search.'):'Try predicting which node will pop first.';
+opIndex.max=2*traceNodes.length;opIndex.value=0;drawRoute()
+}
+function advanceOp(d){opIndex.value=Math.max(0,Math.min(+opIndex.max,+opIndex.value+d));drawRoute()}
+function drawRoute(){
+let i=+opIndex.value,n=traceNodes.length,k=Math.min(i,n),pops=i-k,stack=traceNodes.slice(0,k-pops),out=traceNodes.slice(n-pops).reverse(),u=traceNodes[k-1];
+opBack.disabled=!i;opNext.disabled=i==2*n;opNext.textContent=i<n?'Push':'Pop';
+operation.textContent=i+' / '+2*n+' · '+(!i?'Begin at G. Push before following each parent.':i<=n?'Push '+traceNames(u)+'. '+(i==n?'S is on top. Begin popping.':'Follow its parent to '+traceNames(traceParents[u])+'.'):'Pop '+traceNames(out.at(-1))+' into the path.'+(i==2*n?' Complete in '+(n-1)+' moves.':''));
+lifoView.textContent=stack.map(traceNames).join(' | ')||'Empty';
+outputView.textContent=out.map(traceNames).join(' → ')||'No nodes popped yet';
+linkRows.innerHTML=traceNodes.map(v=>'<tr'+(v===(i<=n?u:out.at(-1))?' class="gold"':'')+'><td>'+traceNames(v)+'</td><td>'+traceNames(traceParents[v])+'</td></tr>').join('')
+}
+function changePolicy(){
+let last=mode;records={};manual();if(last)run(last)
+}
+function setting(){return (stopRule.value=='first'?'First hit':'Optimal')+' · '+metric.value}
+function explain(m){
+let first=stopRule.value=='first',w=metric.value=='effort';
+return setting()+'. '+['',w&&!first?'FIFO label correction. Requeue a tile whenever its effort improves. Continue until the queue empties. Ordinary BFS alone minimizes hops.':'Explore in FIFO layers. The first goal has minimum hops. Effort may be higher.',
+'Select minimum g. '+(first?'Stop when a neighbor first reveals the goal.':'Finish when the goal is removed from the queue.'),
+'Select minimum g + h. Multiply Manhattan distance by '+(w?'the smallest entry cost':'one')+'. '+(first?'Stop on discovery.':'Finish when the goal is removed.'),
+first?'Stop at the first route in DFS order, regardless of its score.':'Depth-first branch and bound. Save each improved goal. Skip branches that cannot beat it and revisit a tile only for a lower score.',
+'Increase the '+(w?'effort threshold (IDA*)':'depth limit (IDDFS)')+' until a route fits. The first hit is already optimal because smaller bounds failed.'][m]
+}
+function solve(m,frames=null,w=metric.value=='effort',first=stopRule.value=='first'){
+const stepCost=v=>w?cost(v):1,lower=v=>dist(v,goal)*(w?Math.min(grassWeight,mudWeight):1);
+let seenSet=new Set(),visits=0;
+if(m>=4){
+let limit=m==5?lower(start):Infinity,bestPath,bound=Infinity;
+while(true){
+let stack=[],best=new Map(),next=Infinity;
+if(frames)frames.length=0;
+function visit(u,d){
+if(d>=(best.get(u)??Infinity))return false;
+let f=d+lower(u);
+if(f>limit){next=Math.min(next,f);return false}
+if(!first&&f>=bound)return false;
+best.set(u,d);stack.push(u);seenSet.add(u);visits++;
+function record(back){if(frames)frames.push({u,back,seen:[...seenSet],list:stack.slice().reverse(),score:d,bound})}
+if(u==goal){bestPath=stack.slice();bound=d;record(false);stack.pop();return first||m==5}
+record(false);
+for(let v of [u-13,u-1,u+13,u+1])if(t[v]&&t[v]!='#'&&dist(u,v)==1){
+let old=visits;if(visit(v,d+stepCost(v)))return true;
+if(visits>old)record(true)
+}
+stack.pop();return false
+}
+visit(start,0);
+if(bestPath){
+if(frames&&frames.at(-1).u!=goal)frames.push({u:goal,list:bestPath.slice().reverse(),seen:[...seenSet],score:bound,bound});
+return {p:bestPath,visited:[...seenSet],visits,limit}}
+if(next===Infinity)return;limit=next
+}}
+let q=[start],g={[start]:0},prev={[start]:null},h=v=>m==3?lower(v):0;
+function record(u){seenSet.add(u);if(frames)frames.push({u,seen:[...seenSet],list:q.slice(),g:{...g}})}
+function finish(){record(goal);return {p:recoverPath(prev,start,goal),prev,visited:[...seenSet]}}
+while(q.length){
+let u=q.shift();
+if(u==goal)return finish();
+for(let v of neighbors(u)){
+let d=g[u]+stepCost(v);
+if((m==1&&first&&g[v]!=null)||d>=(g[v]??Infinity))continue;
+prev[v]=u;g[v]=d;
+if(v==goal){
+if(first||m==1&&!w){record(u);return finish()}
+if(m==1)continue
+}
+if(!q.includes(v))q.push(v)
+}
+if(m!=1)q.sort((a,b)=>g[a]+h(a)-g[b]-h(b)||h(a)-h(b));
+record(u)
+}
+if(prev[goal]!=null)return finish()
+}
+let lessonMode,framesNow,solution;
+function teach(m){
+lessonMode=m;framesNow=[];solution=solve(m,framesNow);
+lessonTitle.textContent=['','Breadth-first search','Dijkstra’s algorithm','A* search','Depth-first search','Iterative deepening DFS'][m];
+rule.textContent=explain(m);
+challenge.textContent='Switch stop rules on the main map and compare both scores. Seen counts distinct tiles, including the goal, even when tiles are revisited.';
+Array.from(choices.children).forEach((b,i)=>b.classList.toggle('active',[1,4,2,3,5][i]==m));
+if(m==5)rule.textContent+=' Limits below '+solution.limit+' failed. Replay shows the successful pass at limit '+solution.limit+'. Blue includes earlier passes. Visits across all passes = '+solution.visits+'.';deadEnd.hidden=!framesNow.some(f=>f.back);cursorStep.max=framesNow.length-1;cursorStep.value=0;showFrame();if(!lesson.open)lesson.showModal();lesson.scrollTop=0
+}
+function moveFrame(d){cursorStep.value=Math.min(framesNow.length-1,Math.max(0,+cursorStep.value+d));showFrame()}
+function showFrame(){
+let j=+cursorStep.value,{u,list,g,seen:exam,back}=framesNow[j],m=lessonMode,done=j===framesNow.length-1;
+const rc=i=>'('+ (1+Math.floor(i/13))+', '+(1+i%13)+')',score=i=>m>=4?'':m==1?' · g '+g[i]:m==2?' · g = '+g[i]:' · '+g[i]+' + '+dist(i,goal)*(metric.value=="effort"?Math.min(grassWeight,mudWeight):1)+' = '+(g[i]+dist(i,goal)*(metric.value=="effort"?Math.min(grassWeight,mudWeight):1));
+backStep.disabled=!j;nextStep.disabled=done;count.textContent='Event '+(j+1)+' / '+framesNow.length+' · Seen '+exam.length;
+keyText.textContent=m>=4?'■ Active path':'■ Waiting';
+gridDemo.innerHTML=[...t].map((a,i)=>'<g transform="translate('+x(i)/2+' '+y(i)/2+')"><rect x="-14" y="-14" rx="4" width="28" height="28" fill="'+(i==u?'#ffcd66':list.includes(i)?'#b7a2ff':exam.includes(i)?'#72c6ec':a=='#'?'#516962':a=='~'?'#edac6e':'#c4dfac')+'"/><text text-anchor="middle" y="5" font-size="15" font-weight="bold" fill="#142923">'+(a=='.'?'':a=='~'?mudWeight:a)+'</text></g>').join('');
+if(done){let c=total(solution.p);gridDemo.innerHTML+='<polyline points="'+solution.p.map(i=>x(i)/2+','+y(i)/2).join(' ')+'" stroke="#735112" stroke-width="6" fill="none"/><polyline points="'+solution.p.map(i=>x(i)/2+','+y(i)/2).join(' ')+'" stroke="#ffdd65" stroke-width="3" fill="none"/>';
+decision.textContent='Goal reached in the search. The recovered route takes '+(solution.p.length-1)+' moves and costs '+c+' of '+budget+' energy.';
+waiting.textContent=c>budget?'The rover falls short by '+(c-budget)+'.':'Delivery succeeds with '+(budget-c)+' left.';return}
+let next=framesNow[j+1];
+decision.textContent=(back?'Backtrack to ':'Examine ')+rc(u)+score(u)+'. '+(m>=4?'Score '+framesNow[j].score+(Number.isFinite(framesNow[j].bound)?' · Best '+framesNow[j].bound:''):'')+' Next event '+rc(next.u)+'.';
+waiting.innerHTML=['','Queue · front first','Priority · lowest g first','Priority · g + h = f','Stack · top first','Stack · top first'][m]+'<br>'+list.slice(0,4).map(i=>rc(i)+score(i)).join('<br>')+(list.length>4?'<br>+ '+(list.length-4)+' more':'')
+}
+let hopPlan,effortPlan;
+function markMinimum(value,col){
+return value+((col===0&&value===hopPlan.length-1)||(col===1&&value===total(effortPlan))?' ★':'')
+}
+function comparePaths(){
+if(playing)pauseSearch();
+openGuide()
+}
+function init(n){
+grassWeight=n==3?(custom.grass??1):1;mudWeight=n==3?(custom.mud??5):5;displayWeights();toggleEditor(false);customTab.hidden=!custom;level=n;t=n==3?custom.tiles:maps[n].join('');start=t.indexOf('S');goal=t.indexOf('G');hopPlan=solve(1,null,false,false).p;effortPlan=solve(2,null,true,false).p;budget=n==3?custom.battery:total(effortPlan)+[2,1,0][n];records={};
+tag.textContent=n==3?'CUSTOM MISSION':'MISSION 0'+(n+1)+' / 03';titleText.textContent=n==3?custom.name:['Willow Pass','Split Canyon','Summit Station'][n];
+document.querySelectorAll('#levels button').forEach((b,i)=>b.classList.toggle('active',i==n));manual()}
+function manual(){playback=[];playing=false;answerNow=null;controlsBox.hidden=true;driving=false;clearInterval(timer);path=[start];mode=0;seen=[];pos=start;won=false;note.textContent='Tap adjacent tiles, drag from the rover, or use arrow keys. You can also select a planner above.';render()}
+function render(){
+let c=total(path);steps.textContent=(path.length-1)+' hops';energy.textContent=c+' / '+budget+' effort';energy.style.color=c>budget?'#ff9983':'#ffdb83';bar.max=budget;bar.value=c;
+go.disabled=!won&&path.at(-1)!=goal;go.textContent=won?(level>=2?'Play again':'Next mission'):'Send rover';
+document.querySelectorAll('#modes button').forEach((b,i)=>b.classList.toggle('active',i==mode));
+results.innerHTML=labels.map((l,i)=>'<tr class="'+(i==mode?'gold':'')+'"><td>'+l+'</td>'+(records[i]||['–','–','–']).map((a,i)=>'<td>'+markMinimum(a,i)+'</td>').join('')+'</tr>').join('');
+let s='<defs><g id="pine"><path fill="#665430" d="M-2 0h4v-10h-4Z"/><path fill="#215947" d="M0 -30L-10 -10H-6L-13 -4H13L6 -10H10Z"/><path fill="#41805b" d="M0 -30L-10 -10H-6L-13 -4H0Z"/></g></defs>';
+[...t].forEach((a,i)=>{
+s+='<g transform="translate('+x(i)+' '+y(i)+')"><rect x="-30" y="-30" width="60" height="60" stroke="#527b553a" fill="'+(a=='#'?'#78aa72':a=='~'?'#dca460':seen.includes(i)?'#78d5ce':['#bada91','#bfdf98','#b5d78a'][i%3])+'"/>';
+s+=a=='#'?'<ellipse cy="16" rx="28" ry="9" fill="#467758"/><path fill="#526966" d="M-27 17L-2 -26L25 17Z"/><path fill="#8ca19a" d="M-27 17L-2 -26L3 17Z"/><path fill="#faf9e2" d="M-14 -5L-2 -26L11 -5L1 -10L-3 -5L-7 -10Z"/><use href="#pine" x="17" y="24"/><use href="#pine" transform="translate(-18 23) scale(.72)"/>':a=='~'?'<path stroke="#ab713b" stroke-width="4" stroke-linecap="round" d="M-17 -11h15M3 0h14M-11 11h13"/>':'<path stroke="#78a65b" stroke-width="2" fill="none" d="M-20 18l3 4 2 -6M14 -15l3 3 2 -5"/>';
+s+='</g>'});
+let points=path.map(i=>x(i)+','+y(i)).join(' ');
+for(let [w,color] of [[13,'#674f2e'],[8,'#ffda62']])s+='<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+if(!editing&&!driving&&!mode&&path.at(-1)!=goal)for(let i=0;i<t.length;i++)if(t[i]!='#'&&dist(i,path.at(-1))==1)s+='<circle cx="'+x(i)+'" cy="'+y(i)+'" r="7" fill="#225a4d" stroke="white" stroke-width="2"/>';
+s+='<g transform="translate('+x(goal)+' '+y(goal)+')"><circle r="27" fill="#fff6cf"/><path fill="#ba4431" d="M-23 15L-6 -17H7L24 15Z"/><path fill="#ed6545" d="M-23 15L-6 -17L11 15Z"/><path stroke="white" stroke-width="4" d="M-6 -5V9M-13 2H1"/></g>';
+if(!controlsBox.hidden&&frameIndex<playback.length-1){
+let f=playback[frameIndex];
+for(let i of [...f.list,f.u])s+='<rect x="'+(x(i)-27)+'" y="'+(y(i)-27)+'" width="54" height="54" rx="9" fill="none" stroke="'+(i==f.u?'#b93214':'#6942ac')+'" stroke-width="'+(i==f.u?6:3)+'"/>'
+}
+map.innerHTML=s+'<g transform="translate('+x(pos)+' '+y(pos)+')"><circle r="27" fill="#21483f"/><path stroke="#0d2426" stroke-width="9" stroke-dasharray="11 5" d="M-16 -14v30M16 -14v30"/><rect x="-13" y="-18" width="26" height="36" rx="6" fill="#ffca53"/><rect x="-10" y="-12" width="20" height="9" rx="3" fill="#225360"/><path stroke="#fff" stroke-width="4" d="M-6 7H6M0 1V13"/></g>'}
+function step(i){
+if(driving||mode||won||pos!=start||!t[i]||t[i]=='#'||dist(path.at(-1),i)!=1)return;
+if(path.at(-2)==i)return undo();
+if(path.at(-1)==goal)return;
+path.push(i);note.textContent=total(path)>budget?'Over budget. Undo a step or try a detour.':i==goal?'Route ready. Send the rover to test it.':'Keep planning from the yellow endpoint.';
+if(i==goal)records[0]=[path.length-1,total(path),'–'];render()}
+function undo(){if(driving||mode||won||pos!=start||path.length<2)return;path.pop();note.textContent='Step removed. Continue planning.';render()}
+function tap(e){let r=map.getBoundingClientRect(),a=Math.floor((e.clientX-r.left)*13/r.width),b=Math.floor((e.clientY-r.top)*9/r.height);if(a<0||a>=13||b<0||b>=9)return;
+if(!editing)return step(b*13+a);
+if(!stroke)return;
+let dx=a-stroke.x,dy=b-stroke.y,n=Math.max(1,Math.abs(dx),Math.abs(dy));
+for(let k=1;k<=n;k++)paint(Math.round(stroke.x+dx*k/n)+13*Math.round(stroke.y+dy*k/n));
+stroke.x=a;stroke.y=b}
+map.onpointerdown=e=>{if(!e.isPrimary)return;
+if(editing){map.setPointerCapture(e.pointerId);let r=map.getBoundingClientRect();stroke={x:Math.floor((e.clientX-r.left)*13/r.width),y:Math.floor((e.clientY-r.top)*9/r.height)}}
+tap(e)};
+map.onpointermove=e=>{if(e.isPrimary&&e.buttons&&(!editing||!['S','G'].includes(brush)))tap(e)};
+map.onpointerup=map.onpointercancel=()=>stroke=null;
+onkeydown=e=>{if(e.target.tagName=="SELECT"||rebuild.open||guide.open||lesson.open||editing||e.target===timeline||e.target===speedMs)return;let d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-13,ArrowDown:13}[e.key];if(d){e.preventDefault();step(path.at(-1)+d)}};
+let playback=[],frameIndex=0,answerNow,playing=false;
+function pauseSearch(){playing=false;clearInterval(timer);playToggle.textContent=frameIndex===playback.length-1?'Replay':'Resume'}
+function playSearch(){
+if(playing)return pauseSearch();
+if(frameIndex===playback.length-1)seekSearch(0);
+playing=true;playToggle.textContent='Pause';
+timer=setInterval(()=>seekSearch(frameIndex+1,true),Number(speedMs.value))
+}
+function seekSearch(j,auto=false){
+frameIndex=Math.max(0,Math.min(playback.length-1,j));
+let final=frameIndex===playback.length-1;
+if(!auto||final)pauseSearch();
+let f=playback[frameIndex],{p,visited}=answerNow;
+timeline.value=frameIndex;prevEvent.disabled=!frameIndex;nextEvent.disabled=skipEvents.disabled=final;
+progressText.textContent='Event '+(frameIndex+1)+' / '+playback.length+' · Seen '+f.seen.length;
+seen=showEvents.checked?f.seen:[];path=final?p:[start];
+if(final){
+records[mode]=[p.length-1,total(p),visited.length];
+let gap=metric.value=='hops'?p.length-hopPlan.length:total(p)-total(effortPlan);note.textContent=setting()+' · '+(gap?gap+' above minimum.':'Minimum achieved.')+(total(p)>budget?' Over budget.':' Ready to drive.');
+}else{
+let u=f.u,h=dist(u,goal)*Math.min(grassWeight,mudWeight);
+note.textContent=(f.back?'Return to ':'Check ')+'row '+(Math.floor(u/13)+1)+', column '+(u%13+1)+'. '+(mode>=4?'Score '+f.score+(mode==5?' · Limit '+answerNow.limit:Number.isFinite(f.bound)?' · Best '+f.bound:''):'g = '+f.g[u]+(mode==3?' · h = '+(metric.value=='hops'?dist(u,goal):h):''));
+}
+render()
+}
+function run(m){
+manual();mode=m;answerNow=solve(m,playback);timeline.max=playback.length-1;
+controlsBox.hidden=!showEvents.checked;
+seekSearch(showEvents.checked?0:playback.length-1);
+if(showEvents.checked)playSearch()
+}
+function switchEvents(){
+if(driving){seen=showEvents.checked&&answerNow?answerNow.visited:[];render();go.disabled=!won;return}
+if(mode)run(mode)
+}
+function drive(){controlsBox.hidden=true;if(won)return init(level==3?3:(level+1)%3);clearInterval(timer);driving=true;let j=0;note.textContent='Rover moving…';go.disabled=true;timer=setInterval(()=>{
+if(total(path.slice(0,j+2))>budget){clearInterval(timer);note.textContent='Battery too low for the next tile. Clear the route or pick another planner.';return}
+pos=path[++j];won=pos==goal;if(won){clearInterval(timer);let extra=total(path)-total(effortPlan);note.textContent='Medicine delivered! '+(extra?extra+' energy above optimal.':'Minimum energy achieved!')}render();go.disabled=!won},165)}
+let traceMode,plan;
+function openGuide(){
+compareTitle.textContent='Reference optima · '+titleText.textContent+' · Battery '+budget;
+compareRows.innerHTML=[hopPlan,effortPlan].map((p,i)=>'<tr><td>'+(i?'Effort · Dijkstra':'Hops · BFS')+'</td><td>'+markMinimum(p.length-1,0)+'</td><td>'+markMinimum(total(p),1)+'</td><td>'+(total(p)<=budget?'Yes':'No')+'</td></tr>').join('');
+let saved=total(hopPlan)-total(effortPlan),extra=effortPlan.length-hopPlan.length;
+compareNote.textContent=(saved?(extra?'Dijkstra uses '+extra+' extra hops and saves '+saved+' energy.':'Both routes take the same number of hops. Dijkstra saves '+saved+' energy.'):'The BFS route achieves both minima on this map.')+' A star marks a minimum. Each algorithm shows one solution and may break ties differently.';
+
+worked.open=false;feedback.textContent='';
+promptText.textContent=titleText.textContent+' · '+budget+' energy. '+['Predict the cost of going straight across. Can you do better by heading south?','Can BFS, Dijkstra and A* achieve the same cost but examine different numbers of tiles?','Can two 20-step routes have different outcomes?','Predict whether the fewest-hop route fits your battery.'][level];
+answers.innerHTML=[1,2,3,4,5].map(m=>{let {p,visited}=solve(m);return '<tr>'+[labels[m],p.length-1,p.filter(i=>t[i]=='~').length,total(p),visited.length].map((z,i)=>'<td>'+markMinimum(z,i==1?0:i==3?1:2)+'</td>').join('')+'</tr>'}).join('');
+why.textContent=setting()+'. The table uses your current settings. The two reference routes above always show minimum hops and minimum effort.';
+tracePlan(3);guide.showModal();guide.scrollTop=0}
+function tracePlan(m){
+traceMode=m;plan=solve(m).p;let groups=[];
+plan.slice(1).forEach((v,i)=>{let dir=({1:'Right','-1':'Left',13:'Down','-13':'Up'})[v-plan[i]];if(groups.at(-1)?.dir==dir)groups.at(-1).n++;else groups.push({dir,n:1})});
+moves.textContent=labels[m]+' · '+groups.map(g=>g.dir+' '+g.n).join(', ')+'.';
+scrub.max=plan.length-1;scrub.value=scrub.max;traceStep()}
+function traceStep(){
+let j=+scrub.value,v=plan[j],p=plan.slice(0,j+1),c=total(p),mud=p.filter(i=>t[i]=='~').length,fail=p.findIndex((_,i)=>total(p.slice(0,i+1))>budget);
+reading.innerHTML='Step '+j+' of '+scrub.max+' · Row '+(1+Math.floor(v/13))+', column '+(1+v%13)+'<br>'+(!j?'Start · free':(v==goal?'Tent':t[v]=='~'?'Mud':'Grass')+' · +'+cost(v))+'<br>'+(j-mud)+' × '+grassWeight+' + '+mud+' × '+mudWeight+' = '+c+' energy<br><b>'+(fail>=0?'Blocked before step '+fail+'. Plan exceeds budget by '+(c-budget)+'.':(v==goal?'Delivered! ':'')+(budget-c)+' energy left.')+'</b>'}
+let custom=null; // saved stage
+let editing=false,brush='.',historyTiles=[],minEnergy,stroke=null;
+function setBrush(k){
+brush=k;for(let b of brushes.children){b.classList.toggle('active',b.dataset.key==k);b.setAttribute('aria-pressed',b.dataset.key==k)}
+}
+for(let b of brushes.children)b.onclick=()=>setBrush(b.dataset.key);
+function toggleEditor(on){
+editing=on;studio.hidden=!on;gamePanel.hidden=on;editorButton.hidden=on;
+document.querySelectorAll('header button').forEach(b=>b.disabled=on);
+stroke=null
+}
+function editStage(){grassInput.value=grassWeight;mudInput.value=mudWeight;
+toggleEditor(true);stageName.value=level==3?custom.name:titleText.textContent+' remix';capacity.value=budget;historyTiles=[];setBrush('.');manual();validateStage()
+}
+function validateStage(){
+let a=Number(grassInput.value),b=Number(mudInput.value);
+if(![a,b].every(v=>Number.isInteger(v)&&v>=1&&v<=99)){
+testStage.disabled=exportStage.disabled=minimum.disabled=true;checkStage.textContent='Enter whole numbers from 1 to 99 for both costs.';checkStage.style.color='#ffb497';return}
+grassWeight=a;mudWeight=b;displayWeights();
+let answer=solve(2,null,true,false),limit=capacity.valueAsNumber;
+minEnergy=answer?total(answer.p):null;
+let valid=Number.isInteger(limit)&&limit>0&&limit<=12000;
+minimum.disabled=!answer;undoPaint.disabled=!historyTiles.length;
+testStage.disabled=exportStage.disabled=!answer||!valid||limit<minEnergy;
+checkStage.textContent=!answer?'No route. Paint a gap in the mountains.':!valid?'Enter a whole number from 1 to 12000.':'Minimum cost is '+minEnergy+'. '+(limit<minEnergy?'Add '+(minEnergy-limit)+' energy or change the terrain.':'Solvable with '+(limit-minEnergy)+' energy to spare.');
+checkStage.style.color=testStage.disabled?'#ffb497':'#a3ddae'
+}
+function applyTiles(next){
+t=next;start=t.indexOf('S');goal=t.indexOf('G');pos=start;path=[start];render();validateStage()
+}
+function restoreEdit(){if(historyTiles.length)applyTiles(historyTiles.pop())}
+function blankStage(){historyTiles.push(t);applyTiles('.'.repeat(52)+'S'+'.'.repeat(11)+'G'+'.'.repeat(52))}
+function paint(i){
+if(i<0||i>=117||i==start||i==goal||t[i]==brush)return;
+let cells=[...t];if(brush=='S'||brush=='G')cells[brush=='S'?start:goal]='.';
+cells[i]=brush;
+if(!stroke.saved){historyTiles.push(t);stroke.saved=true}
+applyTiles(cells.join(''))
+}
+function stageData(){return {name:stageName.value.trim()||'My rescue',grass:grassWeight,mud:mudWeight,tiles:t,battery:capacity.valueAsNumber}}
+function playStage(){if(testStage.disabled)return;custom=stageData();init(3)}
+function shareStage(){
+if(exportStage.disabled)return;
+let encoded=btoa(encodeURIComponent(JSON.stringify(stageData())));
+let html=source.replace(/let custom=.*?; \/\/ saved stage/,"let custom=JSON.parse(decodeURIComponent(atob('"+encoded+"'))); // saved stage");
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='Rescue-'+stageData().name.replace(/[^a-z0-9_-]/gi,'_')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+init(custom?3:0)
+</script></html>
